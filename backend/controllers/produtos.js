@@ -38,6 +38,15 @@ const FILTROS_STATUS = {
   validade: 'p.validade IS NOT NULL AND p.validade <= CURDATE() + INTERVAL 30 DAY',
 };
 
+const LIMITE_PADRAO = 24;
+const LIMITE_MAXIMO = 100;
+const PAGINA_MAXIMA = 1_000_000;
+
+const inteiroNaFaixa = (valor, minimo, maximo, padrao) => {
+  const numero = Number(valor);
+  return Number.isInteger(numero) && numero >= minimo && numero <= maximo ? numero : padrao;
+};
+
 export const buscarProdutoPorId = async (id, executor = pool) => {
   const [linhas] = await executor.query(`${SELECT_PRODUTO} WHERE p.id = ?`, [id]);
   return linhas[0] ?? null;
@@ -61,11 +70,18 @@ export const listarProdutos = async (req, res) => {
     const coluna = Object.hasOwn(COLUNAS_ORDENACAO, chaveOrdenar) ? COLUNAS_ORDENACAO[chaveOrdenar] : COLUNAS_ORDENACAO.nome;
     const direcao = req.query.ordem === 'desc' ? 'DESC' : 'ASC';
 
-    const [linhas] = await pool.query(
-      `${SELECT_PRODUTO} WHERE ${condicoes.join(' AND ')} ORDER BY ${coluna} ${direcao}, p.id ASC`,
-      valores,
+    const limite = inteiroNaFaixa(req.query.limite, 1, LIMITE_MAXIMO, LIMITE_PADRAO);
+    const pagina = inteiroNaFaixa(req.query.pagina, 1, PAGINA_MAXIMA, 1);
+    const where = condicoes.join(' AND ');
+
+    const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM produtos p WHERE ${where}`, valores);
+    const [itens] = await pool.query(
+      `${SELECT_PRODUTO} WHERE ${where} ORDER BY ${coluna} ${direcao}, p.id ASC LIMIT ? OFFSET ?`,
+      [...valores, limite, (pagina - 1) * limite],
     );
-    return res.status(200).json(linhas);
+    return res.status(200).json({
+      itens, total, pagina, limite, paginas: Math.max(1, Math.ceil(total / limite)),
+    });
   } catch (erro) {
     return erroInterno(res, erro);
   }

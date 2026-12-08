@@ -91,7 +91,7 @@ const carregarLista = async () => {
   try {
     const resposta = await requisicao(`/produtos${montarQuery()}`);
     if (numero !== ultimaRequisicaoLista) return; // resposta antiga: já existe uma busca mais nova
-    if (!resposta.itens.length && estado.pagina > 1 && resposta.total > 0) {
+    if (!resposta.itens.length && estado.pagina > 1 && resposta.total > 0 && resposta.paginas < estado.pagina) {
       estado.pagina = resposta.paginas; // a página ficou vazia (ex.: excluiu o último item dela)
       await carregarLista();
       return;
@@ -194,11 +194,12 @@ const ligarFiltros = () => {
     if (e.target.closest('[data-acao="limpar-filtros"]')) limparFiltros();
     if (e.target.closest('[data-acao="tentar-novamente"]')) tentarNovamente();
   });
-  el.paginacao.addEventListener('click', (e) => {
+  el.paginacao.addEventListener('click', async (e) => {
     const botao = e.target.closest('[data-pagina]');
     if (!botao) return;
     estado.pagina = Number(botao.dataset.pagina);
-    carregarLista();
+    await carregarLista();
+    el.contagem.focus({ preventScroll: true }); // a navegação foi redesenhada: devolve o foco ao topo da lista
     el.contagem.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 };

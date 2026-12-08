@@ -184,7 +184,7 @@ export const renderLista = (produtos, usuario, paginacao = null) => {
     return;
   }
   el.contagem.textContent = paginacao
-    ? `Mostrando ${(paginacao.pagina - 1) * paginacao.limite + 1}–${(paginacao.pagina - 1) * paginacao.limite + produtos.length} de ${paginacao.total} produtos`
+    ? `Mostrando ${(paginacao.pagina - 1) * paginacao.limite + 1}–${(paginacao.pagina - 1) * paginacao.limite + produtos.length} de ${paginacao.total} produto${paginacao.total === 1 ? '' : 's'}`
     : `${produtos.length} produto${produtos.length === 1 ? '' : 's'}`;
   el.lista.innerHTML = produtos.map((p) => cardProduto(p, usuario)).join('');
 };

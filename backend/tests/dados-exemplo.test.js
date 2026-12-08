@@ -48,3 +48,25 @@ test('bloco SQL tem marcadores, 4 usuários e todos os produtos', () => {
   assert.match(sql, /'diego@estoque\.com'/);
   assert.equal((sql.match(/^\('[A-Z]{3}-\d{3}-[A-Z0-9]{2,3}',/gm) ?? []).length, dados.produtos.length);
 });
+
+test('validarDados detecta cada classe de problema em dados corrompidos', () => {
+  const copia = () => structuredClone(dados);
+
+  const dup = copia();
+  dup.produtos[1].sku = dup.produtos[0].sku;
+  assert.ok(validarDados(dup).some((p) => p.includes('SKU repetido')));
+
+  const saldo = copia();
+  saldo.produtos[0].quantidadeMilli += 1000;
+  assert.ok(validarDados(saldo).some((p) => p.includes('saldo')));
+
+  const fracao = copia();
+  const inteiro = fracao.produtos.find((p) => p.unidade === 'un');
+  inteiro.minimaMilli = 1500;
+  assert.ok(validarDados(fracao).some((p) => p.includes('fração em unidade inteira')));
+
+  const negativo = copia();
+  const saida = negativo.movimentacoes.find((m) => m.tipo === 'saida');
+  saida.quantidadeMilli = 1e9;
+  assert.ok(validarDados(negativo).some((p) => p.includes('saldo negativo')));
+});

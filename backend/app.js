@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import rotasAuth from './routes/auth.js';
 import rotasCategorias from './routes/categorias.js';
+import rotasProdutos from './routes/produtos.js';
 import { rotaNaoEncontrada, tratarErros } from './middlewares/erros.js';
 
 const origens = (process.env.CORS_ORIGIN ?? '')
@@ -16,6 +17,7 @@ app.use(express.json({ limit: '100kb' }));
 
 app.use('/auth', rotasAuth);
 app.use('/categorias', rotasCategorias);
+app.use('/produtos', rotasProdutos);
 
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);

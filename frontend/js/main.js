@@ -3,14 +3,17 @@ import { validarProdutoForm, unidadeInteira } from './validacao.js';
 import { lerFormularioProduto, preencherFormularioProduto } from './formulario.js';
 import { usuarioAtual, limparSessao, salvarSessao, obterToken } from './sessao.js';
 import {
-  el, mostrarToast, renderResumo, renderCarregando, renderLista, renderErroLista, preencherCategorias, atualizarInterfaceSessao,
+  el, mostrarToast, renderResumo, renderCarregando, renderLista, renderErroLista, renderPaginacao, preencherCategorias, atualizarInterfaceSessao,
   renderHistorico, formatarQuantidade, atualizarLegenda, nomeCompleto,
 } from './ui.js';
 
 const FILTROS_PADRAO = { busca: '', categoria: '', status: '', ordenar: 'nome', ordem: 'asc' };
+const LIMITE_POR_PAGINA = 24;
 
 const estado = {
   filtros: { ...FILTROS_PADRAO },
+  pagina: 1,
+  paginacao: null,
   produtos: [],
   categorias: [],
 };
@@ -57,7 +60,9 @@ const montarQuery = () => {
   const parametros = new URLSearchParams(
     Object.entries(estado.filtros).filter(([, valor]) => valor !== ''),
   );
-  return parametros.toString() ? `?${parametros}` : '';
+  parametros.set('pagina', estado.pagina);
+  parametros.set('limite', LIMITE_POR_PAGINA);
+  return `?${parametros}`;
 };
 
 const tratarErro = (erro, formulario) => {
@@ -70,7 +75,7 @@ const tratarErro = (erro, formulario) => {
     const estavaLogado = Boolean(obterToken());
     limparSessao();
     atualizarInterfaceSessao(null);
-    renderLista(estado.produtos, null);
+    renderLista(estado.produtos, null, estado.paginacao);
     document.querySelectorAll('.modal.show').forEach((m) => bootstrap.Modal.getInstance(m)?.hide());
     abrirLogin(estavaLogado ? 'Sua sessão expirou. Entre novamente.' : erro.message);
     return;
@@ -84,13 +89,21 @@ const carregarLista = async () => {
   const numero = ++ultimaRequisicaoLista;
   renderCarregando();
   try {
-    const produtos = await requisicao(`/produtos${montarQuery()}`);
+    const resposta = await requisicao(`/produtos${montarQuery()}`);
     if (numero !== ultimaRequisicaoLista) return; // resposta antiga: já existe uma busca mais nova
-    estado.produtos = produtos;
-    renderLista(estado.produtos, usuarioAtual());
+    if (!resposta.itens.length && estado.pagina > 1 && resposta.total > 0) {
+      estado.pagina = resposta.paginas; // a página ficou vazia (ex.: excluiu o último item dela)
+      await carregarLista();
+      return;
+    }
+    estado.produtos = resposta.itens;
+    estado.paginacao = resposta;
+    renderLista(estado.produtos, usuarioAtual(), estado.paginacao);
+    renderPaginacao(estado.paginacao);
   } catch (erro) {
     if (numero !== ultimaRequisicaoLista) return;
     estado.produtos = [];
+    estado.paginacao = null;
     renderErroLista();
     tratarErro(erro);
   }
@@ -116,6 +129,7 @@ const debounce = (funcao, espera = 300) => {
 
 const atualizarFiltro = (campo, valor) => {
   estado.filtros[campo] = valor;
+  estado.pagina = 1;
   carregarLista();
 };
 
@@ -135,6 +149,7 @@ const sincronizarCardsAlerta = () => {
 
 const limparFiltros = () => {
   estado.filtros = { ...FILTROS_PADRAO };
+  estado.pagina = 1;
   el.filtroBusca.value = '';
   el.filtroCategoria.value = '';
   el.filtroStatus.value = '';
@@ -162,6 +177,7 @@ const ligarFiltros = () => {
   el.btnOrdem.addEventListener('click', () => {
     estado.filtros.ordem = estado.filtros.ordem === 'asc' ? 'desc' : 'asc';
     sincronizarBotaoOrdem();
+    estado.pagina = 1;
     carregarLista();
   });
   document.querySelectorAll('.card-alerta').forEach((card) => {
@@ -170,12 +186,20 @@ const ligarFiltros = () => {
       el.filtroStatus.value = status;
       estado.filtros.status = status;
       sincronizarCardsAlerta();
+      estado.pagina = 1;
       carregarLista();
     });
   });
   el.lista.addEventListener('click', (e) => {
     if (e.target.closest('[data-acao="limpar-filtros"]')) limparFiltros();
     if (e.target.closest('[data-acao="tentar-novamente"]')) tentarNovamente();
+  });
+  el.paginacao.addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-pagina]');
+    if (!botao) return;
+    estado.pagina = Number(botao.dataset.pagina);
+    carregarLista();
+    el.contagem.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 };
 
@@ -195,7 +219,7 @@ const iniciarSessao = (sessao, mensagem) => {
   formLogin.reset();
   formCadastro.reset();
   mostrarToast(mensagem);
-  renderLista(estado.produtos, sessao.usuario);
+  renderLista(estado.produtos, sessao.usuario, estado.paginacao);
 };
 
 const validarObrigatorios = (form, campos) => {
@@ -254,7 +278,7 @@ const enviarCadastro = async (e) => {
 const sair = () => {
   limparSessao();
   atualizarInterfaceSessao(null);
-  renderLista(estado.produtos, null);
+  renderLista(estado.produtos, null, estado.paginacao);
   mostrarToast('Você saiu da conta.', 'info');
 };
 

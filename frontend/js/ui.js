@@ -1,10 +1,12 @@
 import { urlImagem } from './api.js';
+import { paginasVisiveis } from './paginacao.js';
 
 const $ = (id) => document.getElementById(id);
 
 export const el = {
   lista: $('lista'),
   contagem: $('contagem'),
+  paginacao: $('paginacao'),
   toasts: $('toasts'),
   filtroBusca: $('filtro-busca'),
   filtroCategoria: $('filtro-categoria'),
@@ -66,6 +68,7 @@ export const renderResumo = (resumo) => {
 };
 
 export const renderCarregando = () => {
+  renderPaginacao(null);
   el.lista.setAttribute('aria-busy', 'true');
   el.contagem.textContent = 'Carregando produtos…';
   descartarTooltipsDaLista();
@@ -165,7 +168,7 @@ const cardProduto = (p, usuario) => `
     </article>
   </div>`;
 
-export const renderLista = (produtos, usuario) => {
+export const renderLista = (produtos, usuario, paginacao = null) => {
   el.lista.setAttribute('aria-busy', 'false');
   descartarTooltipsDaLista();
   if (!produtos.length) {
@@ -180,11 +183,14 @@ export const renderLista = (produtos, usuario) => {
       </div>`;
     return;
   }
-  el.contagem.textContent = `${produtos.length} produto${produtos.length === 1 ? '' : 's'}`;
+  el.contagem.textContent = paginacao
+    ? `Mostrando ${(paginacao.pagina - 1) * paginacao.limite + 1}–${(paginacao.pagina - 1) * paginacao.limite + produtos.length} de ${paginacao.total} produtos`
+    : `${produtos.length} produto${produtos.length === 1 ? '' : 's'}`;
   el.lista.innerHTML = produtos.map((p) => cardProduto(p, usuario)).join('');
 };
 
 export const renderErroLista = () => {
+  renderPaginacao(null);
   el.lista.setAttribute('aria-busy', 'false');
   descartarTooltipsDaLista();
   el.contagem.textContent = 'Não foi possível carregar os produtos.';
@@ -196,6 +202,34 @@ export const renderErroLista = () => {
         <button type="button" class="btn btn-outline-primary" data-acao="tentar-novamente">Tentar novamente</button>
       </div>
     </div>`;
+};
+
+const itemPagina = ({ rotulo, pagina, ativo = false, desabilitado = false, legenda }) => {
+  if (desabilitado) {
+    return `<li class="page-item disabled"><span class="page-link" ${legenda ? `aria-label="${legenda}"` : ''}>${rotulo}</span></li>`;
+  }
+  return `<li class="page-item${ativo ? ' active' : ''}">
+      <button type="button" class="page-link" data-pagina="${pagina}" ${ativo ? 'aria-current="page"' : ''}
+              ${legenda ? `aria-label="${legenda}"` : ''}>${rotulo}</button>
+    </li>`;
+};
+
+export const renderPaginacao = (paginacao) => {
+  if (!paginacao || paginacao.paginas <= 1) {
+    el.paginacao.classList.add('d-none');
+    el.paginacao.innerHTML = '';
+    return;
+  }
+  const { pagina, paginas } = paginacao;
+  const numeros = paginasVisiveis(pagina, paginas).map((p) => (p === '…'
+    ? itemPagina({ rotulo: '…', desabilitado: true })
+    : itemPagina({ rotulo: p, pagina: p, ativo: p === pagina, legenda: `Página ${p}` })));
+  el.paginacao.innerHTML = `<ul class="pagination justify-content-center flex-wrap mb-0">
+    ${itemPagina({ rotulo: '&laquo;', pagina: pagina - 1, desabilitado: pagina === 1, legenda: 'Página anterior' })}
+    ${numeros.join('')}
+    ${itemPagina({ rotulo: '&raquo;', pagina: pagina + 1, desabilitado: pagina === paginas, legenda: 'Próxima página' })}
+  </ul>`;
+  el.paginacao.classList.remove('d-none');
 };
 
 // Imagem que falhou ao carregar (arquivo apagado, API fora) vira placeholder — sem onerror inline

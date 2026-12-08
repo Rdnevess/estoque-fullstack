@@ -1,5 +1,5 @@
 import { urlImagem } from './api.js';
-import { escapar } from './ui.js';
+import { escapar, nomeCompleto } from './ui.js';
 
 const CAMPOS = ['sku', 'nome', 'marca', 'descricao', 'categoria_id', 'unidade', 'quantidade', 'quantidade_minima',
   'preco', 'fornecedor', 'localizacao', 'validade'];
@@ -25,5 +25,5 @@ export const preencherFormularioProduto = (form, produto, categorias) => {
 
   const previa = form.querySelector('#previa-imagem');
   previa.src = urlImagem(produto?.imagem);
-  previa.alt = produto?.imagem ? `Foto atual de ${produto.nome}` : '';
+  previa.alt = produto?.imagem ? `Foto atual de ${nomeCompleto(produto)}` : '';
 };

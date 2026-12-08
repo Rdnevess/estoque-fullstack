@@ -1,0 +1,50 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ITENS } from '../ferramentas/catalogo.mjs';
+import { gerarDados, validarDados, gerarSqlDados } from '../ferramentas/gerar-dados-exemplo.mjs';
+
+const dados = gerarDados();
+
+test('catálogo tem pelo menos 100 itens, cada um com 3 ou 4 marcas', () => {
+  assert.ok(ITENS.length >= 100, `só ${ITENS.length} itens`);
+  for (const item of ITENS) {
+    assert.ok(item.marcas.length >= 3 && item.marcas.length <= 4, `${item.slug}: ${item.marcas.length} marcas`);
+  }
+  assert.equal(new Set(ITENS.map((i) => i.slug)).size, ITENS.length, 'slugs repetidos');
+});
+
+test('dados gerados passam em todas as verificações', () => {
+  assert.deepEqual(validarDados(dados), []);
+  assert.equal(dados.produtos.length, ITENS.reduce((soma, i) => soma + i.marcas.length, 0));
+  assert.equal(dados.usuarios.length, 4);
+  assert.equal(dados.categorias.length, 10);
+});
+
+test('saldo de cada produto é igual à soma do histórico', () => {
+  for (const p of dados.produtos) {
+    const saldo = dados.movimentacoes
+      .filter((m) => m.produto_id === p.id)
+      .reduce((s, m) => s + (m.tipo === 'entrada' ? m.quantidadeMilli : -m.quantidadeMilli), 0);
+    assert.equal(saldo, p.quantidadeMilli, p.sku);
+  }
+});
+
+test('há produtos com estoque baixo, vencendo e vencidos', () => {
+  const baixo = dados.produtos.filter((p) => p.quantidadeMilli <= p.minimaMilli).length;
+  const vencendo = dados.produtos.filter((p) => p.validadeDias !== null && p.validadeDias >= 0 && p.validadeDias <= 30).length;
+  const vencidos = dados.produtos.filter((p) => p.validadeDias !== null && p.validadeDias < 0).length;
+  assert.ok(baixo > 0 && vencendo > 0 && vencidos > 0, JSON.stringify({ baixo, vencendo, vencidos }));
+});
+
+test('gerador é determinístico', () => {
+  assert.deepEqual(gerarDados(), dados);
+  assert.equal(gerarSqlDados(gerarDados()), gerarSqlDados(dados));
+});
+
+test('bloco SQL tem marcadores, 4 usuários e todos os produtos', () => {
+  const sql = gerarSqlDados(dados);
+  assert.ok(sql.startsWith('-- INÍCIO DADOS GERADOS\n'));
+  assert.ok(sql.endsWith('-- FIM DADOS GERADOS\n'));
+  assert.match(sql, /'diego@estoque\.com'/);
+  assert.equal((sql.match(/^\('[A-Z]{3}-\d{3}-[A-Z0-9]{2,3}',/gm) ?? []).length, dados.produtos.length);
+});

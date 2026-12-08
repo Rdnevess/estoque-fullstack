@@ -68,6 +68,7 @@ export const renderResumo = (resumo) => {
 export const renderCarregando = () => {
   el.lista.setAttribute('aria-busy', 'true');
   el.contagem.textContent = 'Carregando produtos…';
+  descartarTooltipsDaLista();
   el.lista.innerHTML = Array.from({ length: 6 }, () => `
     <div class="col-12 col-sm-6 col-lg-4 col-xl-3" aria-hidden="true">
       <div class="card card-produto h-100 placeholder-glow">
@@ -91,21 +92,53 @@ const selos = (p) => {
   return lista.join(' ');
 };
 
+// Botão só com ícone: aria-label para leitores de tela + tooltip (legenda) ao passar o mouse ou focar
+const botaoAcao = ({ acao, cor, icone, legenda, rotulo }) => `
+  <button type="button" class="btn btn-sm btn-outline-${cor}" data-acao="${acao}"
+          aria-label="${rotulo}" data-bs-toggle="tooltip" data-bs-title="${legenda}">
+    <i class="bi bi-${icone}" aria-hidden="true"></i>
+  </button>`;
+
 const botoesAcao = (p, usuario) => {
-  const botoes = [`<button type="button" class="btn btn-sm btn-outline-secondary" data-acao="historico"
-      aria-label="Histórico de ${escapar(p.nome)}"><i class="bi bi-clock-history" aria-hidden="true"></i></button>`];
+  const nome = escapar(p.nome);
+  const botoes = [botaoAcao({ acao: 'historico', cor: 'secondary', icone: 'clock-history',
+    legenda: 'Histórico', rotulo: `Histórico de ${nome}` })];
   if (usuario) {
-    botoes.push(`<button type="button" class="btn btn-sm btn-outline-primary" data-acao="movimentar"
-      aria-label="Entrada ou saída de ${escapar(p.nome)}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></button>`);
+    botoes.push(botaoAcao({ acao: 'movimentar', cor: 'primary', icone: 'arrow-left-right',
+      legenda: 'Entrada / Saída', rotulo: `Entrada ou saída de ${nome}` }));
   }
   if (usuario?.id === p.usuario_id) {
-    botoes.push(`<button type="button" class="btn btn-sm btn-outline-primary" data-acao="editar"
-      aria-label="Editar ${escapar(p.nome)}"><i class="bi bi-pencil" aria-hidden="true"></i></button>`);
-    botoes.push(`<button type="button" class="btn btn-sm btn-outline-danger" data-acao="excluir"
-      aria-label="Excluir ${escapar(p.nome)}"><i class="bi bi-trash" aria-hidden="true"></i></button>`);
+    botoes.push(botaoAcao({ acao: 'editar', cor: 'primary', icone: 'pencil',
+      legenda: 'Editar', rotulo: `Editar ${nome}` }));
+    botoes.push(botaoAcao({ acao: 'excluir', cor: 'danger', icone: 'trash',
+      legenda: 'Excluir', rotulo: `Excluir ${nome}` }));
   }
   return botoes.join('');
 };
+
+// Tooltips: uma instância delegada serve para todos os botões, inclusive os cards redesenhados
+new bootstrap.Tooltip(document.body, { selector: '[data-bs-toggle="tooltip"]', trigger: 'hover focus' });
+
+const instanciasTooltip = (raiz) => [...raiz.querySelectorAll('[data-bs-toggle="tooltip"]')]
+  .map((botao) => bootstrap.Tooltip.getInstance(botao))
+  .filter(Boolean);
+
+const fecharTooltips = () => instanciasTooltip(document).forEach((t) => t.hide());
+
+// Antes de redesenhar a lista, descarta os tooltips dos botões que vão sumir (evita balão "preso")
+const descartarTooltipsDaLista = () => instanciasTooltip(el.lista).forEach((t) => t.dispose());
+
+// Troca a legenda de um botão (ex.: ordem crescente/decrescente) descartando o tooltip antigo
+export const atualizarLegenda = (botao, texto) => {
+  bootstrap.Tooltip.getInstance(botao)?.dispose();
+  botao.dataset.bsToggle = 'tooltip';
+  botao.dataset.bsTitle = texto;
+};
+
+// Ao clicar num botão com legenda (ex.: abre um modal), esconde o balão
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-bs-toggle="tooltip"]')) fecharTooltips();
+});
 
 const cardProduto = (p, usuario) => `
   <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
@@ -131,6 +164,7 @@ const cardProduto = (p, usuario) => `
 
 export const renderLista = (produtos, usuario) => {
   el.lista.setAttribute('aria-busy', 'false');
+  descartarTooltipsDaLista();
   if (!produtos.length) {
     el.contagem.textContent = 'Nenhum produto encontrado.';
     el.lista.innerHTML = `
@@ -149,6 +183,7 @@ export const renderLista = (produtos, usuario) => {
 
 export const renderErroLista = () => {
   el.lista.setAttribute('aria-busy', 'false');
+  descartarTooltipsDaLista();
   el.contagem.textContent = 'Não foi possível carregar os produtos.';
   el.lista.innerHTML = `
     <div class="col-12">

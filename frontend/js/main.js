@@ -4,7 +4,7 @@ import { lerFormularioProduto, preencherFormularioProduto } from './formulario.j
 import { usuarioAtual, limparSessao, salvarSessao, obterToken } from './sessao.js';
 import {
   el, mostrarToast, renderResumo, renderCarregando, renderLista, renderErroLista, preencherCategorias, atualizarInterfaceSessao,
-  renderHistorico, formatarQuantidade,
+  renderHistorico, formatarQuantidade, atualizarLegenda,
 } from './ui.js';
 
 const FILTROS_PADRAO = { busca: '', categoria: '', status: '', ordenar: 'nome', ordem: 'asc' };
@@ -124,6 +124,7 @@ const sincronizarBotaoOrdem = () => {
   el.btnOrdem.dataset.ordem = estado.filtros.ordem;
   el.btnOrdem.innerHTML = `<i class="bi bi-sort-${crescente ? 'down-alt' : 'up'}" aria-hidden="true"></i>`;
   el.btnOrdem.setAttribute('aria-label', `Ordem ${crescente ? 'crescente' : 'decrescente'}. Clique para inverter`);
+  atualizarLegenda(el.btnOrdem, `Ordem ${crescente ? 'crescente' : 'decrescente'}`);
 };
 
 const sincronizarCardsAlerta = () => {

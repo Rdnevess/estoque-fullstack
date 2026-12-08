@@ -40,6 +40,14 @@ Pré-requisitos: Node.js 20+, MySQL 8 em execução e uma forma de servir arquiv
    ```bash
    mysql -u root -p < backend/banco.sql
    ```
+   No Windows, o `<` não funciona no PowerShell. Use uma destas alternativas:
+   - PowerShell: `Get-Content backend/banco.sql | mysql -u root -p`
+   - cmd: `mysql -u root -p < backend\banco.sql`
+   - MySQL Workbench: File → Open SQL Script → escolha `backend/banco.sql` → Execute
+
+   Se o comando `mysql` não for reconhecido, use o caminho completo, por exemplo `"C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe"`.
+
+   **Atenção:** o script executa `DROP DATABASE IF EXISTS estoque`, ou seja, recria o banco do zero (dados anteriores são apagados).
 3. **Configurar o backend**
    ```bash
    cd backend

@@ -1,5 +1,5 @@
 -- Controle de Estoque — script do banco (MySQL 8+)
--- Uso: mysql -u root -p < backend/banco.sql
+-- Uso: mysql -u root -p < backend/banco.sql (PowerShell: Get-Content backend/banco.sql | mysql -u root -p). Recria o banco do zero (DROP DATABASE).
 -- Senha de todos os usuários de exemplo: senha123
 
 DROP DATABASE IF EXISTS estoque;

@@ -3,7 +3,7 @@ import { validarProdutoForm } from './validacao.js';
 import { lerFormularioProduto, preencherFormularioProduto } from './formulario.js';
 import { usuarioAtual, limparSessao, salvarSessao, obterToken } from './sessao.js';
 import {
-  el, mostrarToast, renderResumo, renderCarregando, renderLista, preencherCategorias, atualizarInterfaceSessao,
+  el, mostrarToast, renderResumo, renderCarregando, renderLista, renderErroLista, preencherCategorias, atualizarInterfaceSessao,
   renderHistorico, formatarQuantidade,
 } from './ui.js';
 
@@ -76,14 +76,20 @@ export const tratarErro = (erro, formulario) => {
   mostrarToast(erro.message, erro.status === 0 || erro.status >= 500 ? 'danger' : 'warning');
 };
 
+let ultimaRequisicaoLista = 0;
+
 export const carregarLista = async () => {
+  const numero = ++ultimaRequisicaoLista;
   renderCarregando();
   try {
-    estado.produtos = await requisicao(`/produtos${montarQuery()}`);
+    const produtos = await requisicao(`/produtos${montarQuery()}`);
+    if (numero !== ultimaRequisicaoLista) return; // resposta antiga: já existe uma busca mais nova
+    estado.produtos = produtos;
     renderLista(estado.produtos, usuarioAtual());
   } catch (erro) {
+    if (numero !== ultimaRequisicaoLista) return;
     estado.produtos = [];
-    renderLista([], usuarioAtual());
+    renderErroLista();
     tratarErro(erro);
   }
 };
@@ -135,6 +141,12 @@ const limparFiltros = () => {
   carregarLista();
 };
 
+// Se a API estava fora na abertura, as categorias também não carregaram
+const tentarNovamente = async () => {
+  if (!estado.categorias.length) await carregarCategorias();
+  recarregar();
+};
+
 const ligarFiltros = () => {
   document.getElementById('form-filtros').addEventListener('submit', (e) => e.preventDefault());
   el.filtroBusca.addEventListener('input', debounce((e) => atualizarFiltro('busca', e.target.value.trim())));
@@ -160,6 +172,7 @@ const ligarFiltros = () => {
   });
   el.lista.addEventListener('click', (e) => {
     if (e.target.closest('[data-acao="limpar-filtros"]')) limparFiltros();
+    if (e.target.closest('[data-acao="tentar-novamente"]')) tentarNovamente();
   });
 };
 
@@ -331,6 +344,8 @@ export const confirmarExclusao = (produto) => {
 };
 
 const excluirConfirmado = async () => {
+  const botao = document.getElementById('btn-confirmar-exclusao');
+  botao.disabled = true;
   try {
     await requisicao(`/produtos/${produtoParaExcluir.id}`, { metodo: 'DELETE', protegida: true });
     modalExcluir.hide();
@@ -339,6 +354,8 @@ const excluirConfirmado = async () => {
   } catch (erro) {
     modalExcluir.hide();
     tratarErro(erro);
+  } finally {
+    botao.disabled = false;
   }
 };
 
@@ -401,6 +418,10 @@ const registrarMovimentacao = async (e) => {
     await recarregar();
   } catch (erro) {
     if (erro.status === 409) {
+      await recarregar();
+      produtoMovimentando = buscarNoEstado(produtoMovimentando.id) ?? produtoMovimentando;
+      document.getElementById('movimentar-saldo').textContent =
+        formatarQuantidade(produtoMovimentando.quantidade, produtoMovimentando.unidade);
       marcarErrosCampos(formMovimentar, [{ campo: 'quantidade', mensagem: erro.message }]);
     } else {
       tratarErro(erro, formMovimentar);

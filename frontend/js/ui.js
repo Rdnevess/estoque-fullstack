@@ -43,6 +43,8 @@ const diasAte = (iso) => {
 
 export const mostrarToast = (mensagem, tipo = 'success') => {
   const icones = { success: 'check-circle', danger: 'x-octagon', warning: 'exclamation-triangle', info: 'info-circle' };
+  const repetido = [...el.toasts.querySelectorAll('.toast-body')].some((corpo) => corpo.textContent.trim() === mensagem);
+  if (repetido) return;
   const toast = document.createElement('div');
   toast.className = `toast align-items-center text-bg-${tipo} border-0`;
   toast.setAttribute('role', tipo === 'danger' ? 'alert' : 'status');
@@ -143,6 +145,19 @@ export const renderLista = (produtos, usuario) => {
   }
   el.contagem.textContent = `${produtos.length} produto${produtos.length === 1 ? '' : 's'}`;
   el.lista.innerHTML = produtos.map((p) => cardProduto(p, usuario)).join('');
+};
+
+export const renderErroLista = () => {
+  el.lista.setAttribute('aria-busy', 'false');
+  el.contagem.textContent = 'Não foi possível carregar os produtos.';
+  el.lista.innerHTML = `
+    <div class="col-12">
+      <div class="text-center bg-white rounded p-5" role="alert">
+        <i class="bi bi-wifi-off fs-1 text-body-secondary" aria-hidden="true"></i>
+        <p class="mt-2 mb-3">Não foi possível carregar os produtos.</p>
+        <button type="button" class="btn btn-outline-primary" data-acao="tentar-novamente">Tentar novamente</button>
+      </div>
+    </div>`;
 };
 
 // Imagem que falhou ao carregar (arquivo apagado, API fora) vira placeholder — sem onerror inline

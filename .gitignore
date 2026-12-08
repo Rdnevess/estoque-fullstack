@@ -1,0 +1,20 @@
+# Dependências
+node_modules/
+
+# Segredos — NUNCA versionar
+.env
+.env.test
+*.key.json
+key.json
+
+# Uploads de imagens (mantém só a pasta)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs e ferramentas
+*.log
+npm-debug.log*
+.playwright-mcp/
+.DS_Store
+Thumbs.db
+.vscode/

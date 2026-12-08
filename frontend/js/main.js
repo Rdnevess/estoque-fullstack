@@ -1,4 +1,6 @@
 import { requisicao } from './api.js';
+import { validarProdutoForm } from './validacao.js';
+import { lerFormularioProduto, preencherFormularioProduto } from './formulario.js';
 import { usuarioAtual, limparSessao, salvarSessao, obterToken } from './sessao.js';
 import {
   el, mostrarToast, renderResumo, renderCarregando, renderLista, preencherCategorias, atualizarInterfaceSessao,
@@ -14,6 +16,11 @@ const modalLogin = new bootstrap.Modal(document.getElementById('modal-login'));
 const formLogin = document.getElementById('form-login');
 const formCadastro = document.getElementById('form-cadastro');
 const avisoLogin = document.getElementById('login-aviso');
+const modalProduto = new bootstrap.Modal(document.getElementById('modal-produto'));
+const formProduto = document.getElementById('form-produto');
+const modalExcluir = new bootstrap.Modal(document.getElementById('modal-excluir'));
+let produtoEmEdicao = null;
+let produtoParaExcluir = null;
 
 export const limparErrosCampos = (form) => {
   form.querySelectorAll('.is-invalid').forEach((campo) => campo.classList.remove('is-invalid'));
@@ -251,10 +258,118 @@ const ligarSessao = () => {
   formCadastro.addEventListener('submit', enviarCadastro);
 };
 
+const buscarNoEstado = (id) => estado.produtos.find((p) => p.id === id);
+
+export const abrirFormularioProduto = (produto = null) => {
+  produtoEmEdicao = produto;
+  limparErrosCampos(formProduto);
+  preencherFormularioProduto(formProduto, produto, estado.categorias);
+  document.getElementById('titulo-produto').textContent = produto ? `Editar ${produto.nome}` : 'Novo produto';
+  document.getElementById('btn-salvar-produto').textContent = produto ? 'Salvar alterações' : 'Cadastrar';
+  modalProduto.show();
+};
+
+const enviarImagemSeHouver = async (id) => {
+  const arquivo = formProduto.elements.imagem.files[0];
+  if (!arquivo) return;
+  const dados = new FormData();
+  dados.append('imagem', arquivo);
+  await requisicao(`/produtos/${id}/imagem`, { metodo: 'POST', corpo: dados, protegida: true });
+};
+
+const salvarProduto = async (e) => {
+  e.preventDefault();
+  const dados = lerFormularioProduto(formProduto);
+  const edicao = Boolean(produtoEmEdicao);
+  const arquivo = formProduto.elements.imagem.files[0];
+
+  const erros = validarProdutoForm(dados, { edicao });
+  if (arquivo && arquivo.size > 2 * 1024 * 1024) {
+    erros.push({ campo: 'imagem', mensagem: 'A imagem deve ter no máximo 2 MB' });
+  }
+  if (erros.length) {
+    marcarErrosCampos(formProduto, erros);
+    return;
+  }
+
+  const botao = document.getElementById('btn-salvar-produto');
+  botao.disabled = true;
+  try {
+    const salvo = await requisicao(edicao ? `/produtos/${produtoEmEdicao.id}` : '/produtos', {
+      metodo: edicao ? 'PUT' : 'POST',
+      corpo: dados,
+      protegida: true,
+    });
+    try {
+      await enviarImagemSeHouver(salvo.id);
+    } catch (erroImagem) {
+      mostrarToast(`Produto salvo, mas a imagem não foi enviada: ${erroImagem.message}`, 'warning');
+    }
+    modalProduto.hide();
+    mostrarToast(edicao ? 'Produto atualizado.' : 'Produto cadastrado.');
+    await recarregar();
+  } catch (erro) {
+    if (erro.status === 409) {
+      marcarErrosCampos(formProduto, [{ campo: 'sku', mensagem: erro.message }]);
+    } else {
+      tratarErro(erro, formProduto);
+    }
+  } finally {
+    botao.disabled = false;
+  }
+};
+
+export const confirmarExclusao = (produto) => {
+  produtoParaExcluir = produto;
+  document.getElementById('excluir-nome').textContent = produto.nome;
+  modalExcluir.show();
+};
+
+const excluirConfirmado = async () => {
+  try {
+    await requisicao(`/produtos/${produtoParaExcluir.id}`, { metodo: 'DELETE', protegida: true });
+    modalExcluir.hide();
+    mostrarToast('Produto excluído.');
+    await recarregar();
+  } catch (erro) {
+    modalExcluir.hide();
+    tratarErro(erro);
+  }
+};
+
+const mostrarPrevia = () => {
+  const arquivo = formProduto.elements.imagem.files[0];
+  const previa = document.getElementById('previa-imagem');
+  if (arquivo) {
+    previa.src = URL.createObjectURL(arquivo);
+    previa.alt = 'Pré-visualização da nova imagem';
+  }
+};
+
+const acoesCard = {
+  editar: (produto) => abrirFormularioProduto(produto),
+  excluir: (produto) => confirmarExclusao(produto),
+};
+
+const ligarProdutos = () => {
+  el.btnNovo.addEventListener('click', () => abrirFormularioProduto());
+  formProduto.addEventListener('submit', salvarProduto);
+  formProduto.elements.imagem.addEventListener('change', mostrarPrevia);
+  document.getElementById('btn-confirmar-exclusao').addEventListener('click', excluirConfirmado);
+  el.lista.addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-acao]');
+    const card = e.target.closest('[data-id]');
+    if (!botao || !card) return;
+    const produto = buscarNoEstado(Number(card.dataset.id));
+    acoesCard[botao.dataset.acao]?.(produto);
+  });
+};
+
 const iniciar = async () => {
   atualizarInterfaceSessao(usuarioAtual());
   ligarFiltros();
   ligarSessao();
+  ligarProdutos();
   sincronizarBotaoOrdem();
   await validarSessaoSalva();
   await carregarCategorias();

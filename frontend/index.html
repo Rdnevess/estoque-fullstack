@@ -199,6 +199,115 @@
     </div>
   </div>
 
+  <div class="modal fade" id="modal-produto" tabindex="-1" aria-labelledby="titulo-produto" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <form class="modal-content" id="form-produto" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titulo-produto">Novo produto</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-4 mb-3">
+              <label for="produto-sku" class="form-label">Código (SKU) *</label>
+              <input id="produto-sku" name="sku" class="form-control text-uppercase" maxlength="30" required>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-8 mb-3">
+              <label for="produto-nome" class="form-label">Nome *</label>
+              <input id="produto-nome" name="nome" class="form-control" maxlength="120" required>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="produto-categoria" class="form-label">Categoria *</label>
+              <select id="produto-categoria" name="categoria_id" class="form-select" required></select>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="produto-unidade" class="form-label">Unidade *</label>
+              <select id="produto-unidade" name="unidade" class="form-select">
+                <option value="un">Unidade (un)</option>
+                <option value="kg">Quilo (kg)</option>
+                <option value="L">Litro (L)</option>
+                <option value="cx">Caixa (cx)</option>
+                <option value="pct">Pacote (pct)</option>
+              </select>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="produto-quantidade" class="form-label">Quantidade inicial *</label>
+              <input id="produto-quantidade" name="quantidade" type="number" min="0" step="any" class="form-control"
+                     aria-describedby="dica-quantidade">
+              <div class="invalid-feedback"></div>
+              <div id="dica-quantidade" class="form-text d-none">Para alterar o saldo, use Entrada/Saída.</div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="produto-minima" class="form-label">Estoque mínimo</label>
+              <input id="produto-minima" name="quantidade_minima" type="number" min="0" step="any" class="form-control">
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="produto-preco" class="form-label">Preço unitário (R$) *</label>
+              <input id="produto-preco" name="preco" type="number" min="0" step="0.01" class="form-control" required>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="produto-fornecedor" class="form-label">Fornecedor</label>
+              <input id="produto-fornecedor" name="fornecedor" class="form-control" maxlength="120">
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="produto-localizacao" class="form-label">Localização</label>
+              <input id="produto-localizacao" name="localizacao" class="form-control" maxlength="60"
+                     placeholder="Ex.: Corredor B / Prateleira 3">
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="produto-validade" class="form-label">Validade</label>
+              <input id="produto-validade" name="validade" type="date" class="form-control">
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="produto-imagem" class="form-label">Imagem (JPG, PNG ou WEBP, até 2 MB)</label>
+              <input id="produto-imagem" name="imagem" type="file" accept="image/jpeg,image/png,image/webp" class="form-control">
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-8 mb-3">
+              <label for="produto-descricao" class="form-label">Descrição</label>
+              <textarea id="produto-descricao" name="descricao" class="form-control" rows="3" maxlength="2000"></textarea>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <img id="previa-imagem" src="img/sem-imagem.svg" alt="" class="img-fluid rounded border">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-salvar-produto">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-excluir" tabindex="-1" aria-labelledby="titulo-excluir" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titulo-excluir">Excluir produto</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <p>Tem certeza que deseja excluir <strong id="excluir-nome"></strong>? O histórico de movimentações também será apagado.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btn-confirmar-exclusao">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

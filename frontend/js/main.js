@@ -1,5 +1,5 @@
 import { requisicao } from './api.js';
-import { usuarioAtual, limparSessao } from './sessao.js';
+import { usuarioAtual, limparSessao, salvarSessao, obterToken } from './sessao.js';
 import {
   el, mostrarToast, renderResumo, renderCarregando, renderLista, preencherCategorias, atualizarInterfaceSessao,
 } from './ui.js';
@@ -10,6 +10,35 @@ export const estado = {
   categorias: [],
 };
 
+const modalLogin = new bootstrap.Modal(document.getElementById('modal-login'));
+const formLogin = document.getElementById('form-login');
+const formCadastro = document.getElementById('form-cadastro');
+const avisoLogin = document.getElementById('login-aviso');
+
+export const limparErrosCampos = (form) => {
+  form.querySelectorAll('.is-invalid').forEach((campo) => campo.classList.remove('is-invalid'));
+};
+
+export const marcarErrosCampos = (form, detalhes) => {
+  limparErrosCampos(form);
+  detalhes.forEach(({ campo, mensagem }) => {
+    const entrada = form.elements[campo];
+    if (!entrada?.classList) return; // ignora grupos de rádio (RadioNodeList)
+    entrada.classList.add('is-invalid');
+    const feedback = entrada.closest('.mb-3, [class*="col"]')?.querySelector('.invalid-feedback');
+    if (feedback) feedback.textContent = mensagem;
+  });
+  form.querySelector('.is-invalid')?.focus();
+};
+
+export const abrirLogin = (aviso = '') => {
+  avisoLogin.textContent = aviso;
+  avisoLogin.classList.toggle('d-none', !aviso);
+  limparErrosCampos(formLogin);
+  limparErrosCampos(formCadastro);
+  modalLogin.show();
+};
+
 const montarQuery = () => {
   const parametros = new URLSearchParams(
     Object.entries(estado.filtros).filter(([, valor]) => valor !== ''),
@@ -17,11 +46,20 @@ const montarQuery = () => {
   return parametros.toString() ? `?${parametros}` : '';
 };
 
-export const tratarErro = (erro) => {
+export const tratarErro = (erro, formulario) => {
+  if (erro.status === 400 && formulario && erro.detalhes.length) {
+    marcarErrosCampos(formulario, erro.detalhes);
+    mostrarToast(erro.message, 'warning');
+    return;
+  }
   if (erro.status === 401) {
+    const estavaLogado = Boolean(obterToken());
     limparSessao();
     atualizarInterfaceSessao(null);
     renderLista(estado.produtos, null);
+    document.querySelectorAll('.modal.show').forEach((m) => bootstrap.Modal.getInstance(m)?.hide());
+    abrirLogin(estavaLogado ? 'Sua sessão expirou. Entre novamente.' : erro.message);
+    return;
   }
   mostrarToast(erro.message, erro.status === 0 || erro.status >= 500 ? 'danger' : 'warning');
 };
@@ -122,10 +160,103 @@ const carregarCategorias = async () => {
   }
 };
 
+const iniciarSessao = (sessao, mensagem) => {
+  salvarSessao(sessao);
+  atualizarInterfaceSessao(sessao.usuario);
+  modalLogin.hide();
+  formLogin.reset();
+  formCadastro.reset();
+  mostrarToast(mensagem);
+  renderLista(estado.produtos, sessao.usuario);
+};
+
+const validarObrigatorios = (form, campos) => {
+  const detalhes = campos
+    .filter(([nome]) => !form.elements[nome].value.trim())
+    .map(([campo, rotulo]) => ({ campo, mensagem: `Informe ${rotulo}` }));
+  if (detalhes.length) marcarErrosCampos(form, detalhes);
+  return detalhes.length === 0;
+};
+
+const enviarLogin = async (e) => {
+  e.preventDefault();
+  if (!validarObrigatorios(formLogin, [['email', 'o e-mail'], ['senha', 'a senha']])) return;
+  try {
+    const sessao = await requisicao('/auth/login', {
+      metodo: 'POST',
+      corpo: { email: formLogin.elements.email.value.trim(), senha: formLogin.elements.senha.value },
+    });
+    iniciarSessao(sessao, `Bem-vindo(a), ${sessao.usuario.nome}!`);
+  } catch (erro) {
+    if (erro.status === 401) {
+      marcarErrosCampos(formLogin, [{ campo: 'senha', mensagem: erro.message }]);
+    } else {
+      tratarErro(erro, formLogin);
+    }
+  }
+};
+
+const enviarCadastro = async (e) => {
+  e.preventDefault();
+  const senha = formCadastro.elements.senha.value;
+  if (!validarObrigatorios(formCadastro, [['nome', 'seu nome'], ['email', 'o e-mail'], ['senha', 'uma senha']])) return;
+  if (senha.length < 6) {
+    marcarErrosCampos(formCadastro, [{ campo: 'senha', mensagem: 'A senha deve ter pelo menos 6 caracteres' }]);
+    return;
+  }
+  try {
+    const sessao = await requisicao('/auth/registrar', {
+      metodo: 'POST',
+      corpo: {
+        nome: formCadastro.elements.nome.value.trim(),
+        email: formCadastro.elements.email.value.trim(),
+        senha,
+      },
+    });
+    iniciarSessao(sessao, 'Conta criada com sucesso!');
+  } catch (erro) {
+    if (erro.status === 409) {
+      marcarErrosCampos(formCadastro, [{ campo: 'email', mensagem: erro.message }]);
+    } else {
+      tratarErro(erro, formCadastro);
+    }
+  }
+};
+
+const sair = () => {
+  limparSessao();
+  atualizarInterfaceSessao(null);
+  renderLista(estado.produtos, null);
+  mostrarToast('Você saiu da conta.', 'info');
+};
+
+// Confere no servidor se o token salvo ainda vale
+const validarSessaoSalva = async () => {
+  if (!obterToken()) return;
+  try {
+    const usuario = await requisicao('/auth/eu', { protegida: true });
+    salvarSessao({ token: obterToken(), usuario });
+    atualizarInterfaceSessao(usuario);
+  } catch (erro) {
+    limparSessao();
+    atualizarInterfaceSessao(null);
+    if (erro.status !== 401) tratarErro(erro);
+  }
+};
+
+const ligarSessao = () => {
+  el.btnEntrar.addEventListener('click', () => abrirLogin());
+  el.btnSair.addEventListener('click', sair);
+  formLogin.addEventListener('submit', enviarLogin);
+  formCadastro.addEventListener('submit', enviarCadastro);
+};
+
 const iniciar = async () => {
   atualizarInterfaceSessao(usuarioAtual());
   ligarFiltros();
+  ligarSessao();
   sincronizarBotaoOrdem();
+  await validarSessaoSalva();
   await carregarCategorias();
   await recarregar();
 };

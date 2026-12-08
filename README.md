@@ -15,6 +15,7 @@ Sistema de **controle de estoque compartilhado** para um pequeno almoxarifado.
 - Usuários logados cadastram produtos (com SKU, categoria, unidade, estoque mínimo, preço, fornecedor, localização, validade, descrição e foto) e registram **entradas e saídas**.
 - Somente **quem cadastrou** um produto pode editá-lo, trocar a foto ou excluí-lo (os outros recebem 403).
 - O saldo de um produto **só muda por movimentação**, e cada movimentação fica no histórico com o nome de quem a fez. Saídas maiores que o saldo são recusadas (409) dentro de uma transação no MySQL.
+- Os dados de exemplo trazem **108 itens** de 10 categorias, cada um em **3 ou 4 marcas** (367 produtos), com imagem de referência, alertas de estoque baixo/validade e histórico de movimentações.
 
 ## Tecnologias
 
@@ -71,6 +72,8 @@ Pré-requisitos: Node.js 20+, MySQL 8 em execução e uma forma de servir arquiv
 |---|---|---|
 | Ana Souza | ana@estoque.com | senha123 |
 | Bruno Lima | bruno@estoque.com | senha123 |
+| Carla Mendes | carla@estoque.com | senha123 |
+| Diego Rocha | diego@estoque.com | senha123 |
 
 Também é possível criar uma conta pela aba **Criar conta**.
 
@@ -84,11 +87,11 @@ Também é possível criar uma conta pela aba **Criar conta**.
 | POST | `/auth/login` | `{ email, senha }` → `{ token, usuario }` | 200, 400, 401 |
 | GET | `/auth/eu` 🔒 | Dados do usuário do token | 200, 401 |
 | GET | `/categorias` | Lista categorias (somente leitura) | 200 |
-| GET | `/produtos?busca=&categoria=&status=&ordenar=&ordem=` | Lista com busca (nome/SKU/fornecedor), filtros (`status`: `baixo`, `vencendo`, `vencido`) e ordenação (`ordenar`: `nome`, `quantidade`, `preco`, `validade`, `criado_em`; `ordem`: `asc`/`desc`) feitas no SQL | 200 |
+| GET | `/produtos?busca=&categoria=&status=&ordenar=&ordem=&pagina=&limite=` | Lista com busca (nome, **marca**, SKU e fornecedor), filtros (`status`: `baixo`, `vencendo`, `vencido`) e ordenação (`ordenar`: `nome`, `marca`, `quantidade`, `preco`, `validade`, `criado_em`; `ordem`: `asc`/`desc`) feitas no SQL; paginação com `pagina` (padrão 1) e `limite` (padrão 24, máx. 100); resposta `{ itens, total, pagina, limite, paginas }` | 200 |
 | GET | `/produtos/resumo` | Totais do painel | 200 |
 | GET | `/produtos/:id` | Um produto | 200, 404 |
-| POST | `/produtos` 🔒 | Cria (dono = usuário do token; gera entrada inicial) | 201, 400, 401, 409 |
-| PUT | `/produtos/:id` 🔒 | Atualiza (exceto quantidade) — só o dono | 200, 400, 401, 403, 404, 409 |
+| POST | `/produtos` 🔒 | Cria (dono = usuário do token; gera entrada inicial; **`marca` obrigatória**) | 201, 400, 401, 409 |
+| PUT | `/produtos/:id` 🔒 | Atualiza (exceto quantidade; **`marca` obrigatória**) — só o dono | 200, 400, 401, 403, 404, 409 |
 | DELETE | `/produtos/:id` 🔒 | Remove — só o dono | 204, 401, 403, 404 |
 | POST | `/produtos/:id/imagem` 🔒 | Upload `multipart/form-data` campo `imagem` (JPG/PNG/WEBP, até 2 MB) — só o dono | 200, 400, 401, 403, 404 |
 | GET | `/produtos/:id/movimentacoes` | Histórico do produto | 200, 404 |
@@ -107,6 +110,17 @@ Erros sempre em JSON: `{ "erro": "mensagem" }` (validação: `+ "detalhes": [{ "
 - `produtos` — `usuario_id → usuarios.id`, `categoria_id → categorias.id`;
 - `movimentacoes` — `produto_id → produtos.id` (cascade), `usuario_id → usuarios.id`.
 
+## Dados de exemplo
+
+O bloco de dados do `backend/banco.sql` e as imagens em `backend/uploads/exemplos/` são **gerados** a partir de `backend/ferramentas/catalogo.mjs`:
+
+```bash
+cd backend
+npm run gerar-dados
+```
+
+O gerador é determinístico (sempre produz o mesmo resultado) e se recusa a gravar se encontrar dados inconsistentes (SKU repetido, saldo que não bate com o histórico etc.). Os testes automatizados usam um conjunto pequeno e fixo (`backend/tests/dados-teste.sql`), carregado depois do `banco.sql`.
+
 ## Testes automatizados
 
 ```bash
@@ -115,13 +129,17 @@ cp .env.test.example .env.test   # preencha DB_PASSWORD (usa o banco estoque_tes
 npm test
 ```
 
-E a validação do formulário do frontend: `node --test frontend/tests/validacao.test.js` (na raiz).
+E os testes do frontend (validação do formulário e paginação), na raiz:
+
+```bash
+node --test frontend/tests/*.test.js
+```
 
 ## Estrutura
 
 ```
-frontend/  index.html · css/ · img/ · js/ (config, api, sessao, ui, validacao, formulario, main) · tests/
-backend/   server.js · app.js · banco.sql · db/ · middlewares/ · routes/ · controllers/ · validacao/ · util/ · uploads/ · tests/
+frontend/  index.html · css/ · img/ · js/ (config, api, sessao, ui, validacao, paginacao, formulario, main) · tests/
+backend/   server.js · app.js · banco.sql · db/ · middlewares/ · routes/ · controllers/ · validacao/ · util/ · ferramentas/ · uploads/ · uploads/exemplos/ · tests/
 ```
 
 ## Segurança

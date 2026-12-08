@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Saco zip 17x20cm (pct 50)</title>
+  <rect width="400" height="260" fill="#f4f1ea"/>
+  <rect y="168" width="400" height="14" fill="#ddd4c2"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <path d="M150 66 h100 l8 14 v77 a9 9 0 0 1 -9 9 h-98 a9 9 0 0 1 -9 -9 v-77z" fill="#8a7a5c"/>
+  <path d="M150 66 h100 l-6 -10 h-88z" fill="#615540"/>
+  <rect x="158" y="98" width="84" height="44" rx="6" fill="#fff" opacity=".9"/>
+  <rect x="70" y="196" width="260" height="44" rx="10" fill="#fff" stroke="#8a7a5c" stroke-width="3"/>
+  <text x="200" y="225" font-family="'Segoe UI',Arial,sans-serif" font-size="16" font-weight="700" fill="#2b2b2b" text-anchor="middle">Saco zip 17x20cm (pct 50)</text>
+</svg>

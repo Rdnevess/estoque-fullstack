@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Condicionador 350ml</title>
+  <rect width="400" height="260" fill="#f7ecf6"/>
+  <rect y="168" width="400" height="14" fill="#e3c6e0"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <rect x="188" y="52" width="24" height="18" rx="4" fill="#7b4376"/>
+  <path d="M172 76 q28 -11 56 0 l6 17 v64 a9 9 0 0 1 -9 9 h-50 a9 9 0 0 1 -9 -9 v-64z" fill="#b05fa8"/>
+  <rect x="176" y="104" width="48" height="36" rx="5" fill="#fff" opacity=".9"/>
+  <rect x="70" y="196" width="260" height="44" rx="10" fill="#fff" stroke="#b05fa8" stroke-width="3"/>
+  <text x="200" y="225" font-family="'Segoe UI',Arial,sans-serif" font-size="20" font-weight="700" fill="#2b2b2b" text-anchor="middle">Condicionador 350ml</text>
+</svg>

@@ -74,3 +74,20 @@ test('excluir produto apaga a imagem', async () => {
   assert.equal(r.status, 204);
   assert.equal(await existe(imagem), false);
 });
+
+test('imagens de exemplo são servidas como SVG', async () => {
+  const r = await api.get('/uploads/exemplos/caneta-azul.svg');
+  assert.equal(r.status, 200);
+  assert.match(r.headers['content-type'], /image\/svg\+xml/);
+});
+
+test('trocar a foto ou excluir produto com imagem de exemplo não apaga a SVG compartilhada', async () => {
+  const arquivo = path.join(UPLOADS_DIR, 'exemplos', 'caneta-azul.svg');
+  const troca = await api.post('/produtos/9/imagem').set('Authorization', `Bearer ${tokenAna}`)
+    .attach('imagem', PNG, { filename: 'caneta.png', contentType: 'image/png' });
+  assert.equal(troca.status, 200);
+  await access(arquivo);
+  const exclusao = await api.delete('/produtos/9').set('Authorization', `Bearer ${tokenAna}`);
+  assert.equal(exclusao.status, 204);
+  await access(arquivo); // ainda existe
+});

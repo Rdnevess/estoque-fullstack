@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile, access } from 'node:fs/promises';
+import path from 'node:path';
 import { ITENS } from '../ferramentas/catalogo.mjs';
-import { gerarDados, validarDados, gerarSqlDados } from '../ferramentas/gerar-dados-exemplo.mjs';
+import { gerarDados, validarDados, gerarSqlDados, extrairBloco } from '../ferramentas/gerar-dados-exemplo.mjs';
+import { UPLOADS_DIR } from '../middlewares/upload.js';
 
 const dados = gerarDados();
 
@@ -69,4 +72,24 @@ test('validarDados detecta cada classe de problema em dados corrompidos', () => 
   const saida = negativo.movimentacoes.find((m) => m.tipo === 'saida');
   saida.quantidadeMilli = 1e9;
   assert.ok(validarDados(negativo).some((p) => p.includes('saldo negativo')));
+});
+
+test('toda imagem referenciada existe em uploads/exemplos', async () => {
+  for (const imagem of new Set(dados.produtos.map((p) => p.imagem))) {
+    await access(path.join(UPLOADS_DIR, imagem)); // lança se não existir
+  }
+});
+
+test('banco.sql versionado está igual ao que o gerador produz (rode npm run gerar-dados)', async () => {
+  const banco = await readFile(new URL('../banco.sql', import.meta.url), 'utf8');
+  assert.equal(extrairBloco(banco), gerarSqlDados(dados));
+});
+
+test('SVG de exemplo tem o nome do item e é um SVG válido', async () => {
+  const svg = await readFile(path.join(UPLOADS_DIR, 'exemplos', 'arroz-branco-5kg.svg'), 'utf8');
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(svg, /<title id="t">Arroz branco 5kg<\/title>/);
+  assert.match(svg, /🍚/);
+  const embalagem = await readFile(path.join(UPLOADS_DIR, 'exemplos', 'detergente-500ml.svg'), 'utf8');
+  assert.doesNotMatch(embalagem, /font-size="112"/); // sem emoji: usa desenho de embalagem
 });

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Sabão em pó 1kg</title>
+  <rect width="400" height="260" fill="#e5f5f0"/>
+  <rect y="168" width="400" height="14" fill="#b6e0d3"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <rect x="140" y="70" width="120" height="96" rx="6" fill="#1f9c7c"/>
+  <rect x="140" y="70" width="120" height="18" rx="6" fill="#166d57"/>
+  <rect x="160" y="104" width="80" height="40" rx="5" fill="#fff" opacity=".9"/>
+  <rect x="70" y="196" width="260" height="44" rx="10" fill="#fff" stroke="#1f9c7c" stroke-width="3"/>
+  <text x="200" y="225" font-family="'Segoe UI',Arial,sans-serif" font-size="20" font-weight="700" fill="#2b2b2b" text-anchor="middle">Sabão em pó 1kg</text>
+</svg>

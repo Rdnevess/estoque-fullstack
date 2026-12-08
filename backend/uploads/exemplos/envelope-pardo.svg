@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Envelope pardo A4 (pct 50)</title>
+  <rect width="400" height="260" fill="#fbede6"/>
+  <rect y="168" width="400" height="14" fill="#efc9b8"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <text x="200" y="150" font-size="112" text-anchor="middle" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">✉️</text>
+  <rect x="70" y="196" width="260" height="44" rx="10" fill="#fff" stroke="#d0663a" stroke-width="3"/>
+  <text x="200" y="225" font-family="'Segoe UI',Arial,sans-serif" font-size="15" font-weight="700" fill="#2b2b2b" text-anchor="middle">Envelope pardo A4 (pct 50)</text>
+</svg>

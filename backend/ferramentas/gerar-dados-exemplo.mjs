@@ -1,5 +1,9 @@
 // Gera os dados de exemplo do banco.sql a partir do catálogo (determinístico: mesma semente = mesmo resultado).
 import { CATEGORIAS, ITENS, EMBALAGENS } from './catalogo.mjs';
+import { readFile, writeFile, mkdir, readdir, unlink } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { svgItem } from './svg-item.mjs';
 
 export const MARCADOR_INICIO = '-- INÍCIO DADOS GERADOS';
 export const MARCADOR_FIM = '-- FIM DADOS GERADOS';
@@ -232,3 +236,45 @@ export const extrairBloco = (textoSql) => {
   if (inicio < 0 || fim < inicio) throw new Error('Marcadores de dados gerados não encontrados no banco.sql');
   return `${texto.slice(inicio, fim + MARCADOR_FIM.length)}\n`;
 };
+
+const BANCO_SQL = fileURLToPath(new URL('../banco.sql', import.meta.url));
+const PASTA_EXEMPLOS = fileURLToPath(new URL('../uploads/exemplos', import.meta.url));
+
+const gravarArquivos = async () => {
+  const dados = gerarDados();
+  const problemas = validarDados(dados);
+  if (problemas.length) {
+    throw new Error(`Dados de exemplo inválidos — nada foi gravado:\n- ${problemas.join('\n- ')}`);
+  }
+
+  const banco = await readFile(BANCO_SQL, 'utf8');
+  const eol = banco.includes('\r\n') ? '\r\n' : '\n'; // preserva o fim de linha do arquivo
+  const normalizado = banco.replace(/\r\n/g, '\n');
+  const blocoAtual = extrairBloco(banco); // lança se os marcadores não existirem
+  if (!normalizado.includes(blocoAtual)) throw new Error('Não foi possível localizar o bloco de dados no banco.sql');
+  // função substituta: o SQL tem "$" (hash bcrypt), que o replace com texto interpretaria
+  const novoBanco = normalizado.replace(blocoAtual, () => gerarSqlDados(dados)).replace(/\n/g, eol);
+  await writeFile(BANCO_SQL, novoBanco);
+
+  await mkdir(PASTA_EXEMPLOS, { recursive: true });
+  const esperados = new Set();
+  for (const item of ITENS) {
+    const categoria = CATEGORIAS.find((c) => c.prefixo === item.categoria);
+    const arquivo = `${item.slug}.svg`;
+    esperados.add(arquivo);
+    await writeFile(path.join(PASTA_EXEMPLOS, arquivo), svgItem(item, categoria));
+  }
+  for (const arquivo of await readdir(PASTA_EXEMPLOS)) {
+    if (arquivo.endsWith('.svg') && !esperados.has(arquivo)) await unlink(path.join(PASTA_EXEMPLOS, arquivo));
+  }
+  console.log(`banco.sql atualizado: ${dados.produtos.length} produtos, ${dados.movimentacoes.length} movimentações.`);
+  console.log(`${esperados.size} imagens em uploads/exemplos/.`);
+};
+
+const executadoDireto = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (executadoDireto) {
+  gravarArquivos().catch((erro) => {
+    console.error(erro.message);
+    process.exit(1);
+  });
+}

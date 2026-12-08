@@ -10,6 +10,7 @@ key.json
 # Uploads de imagens (mantém só a pasta)
 backend/uploads/*
 !backend/uploads/.gitkeep
+!backend/uploads/exemplos/
 
 # Logs e ferramentas
 *.log

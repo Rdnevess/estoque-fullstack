@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   listarProdutos, resumoProdutos, obterProduto, criarProduto, atualizarProduto, excluirProduto,
 } from '../controllers/produtos.js';
+import { listarMovimentacoes, criarMovimentacao } from '../controllers/movimentacoes.js';
 import { exigirLogin } from '../middlewares/auth.js';
 
 const router = Router();
@@ -12,5 +13,7 @@ router.get('/:id', obterProduto);
 router.post('/', exigirLogin, criarProduto);
 router.put('/:id', exigirLogin, atualizarProduto);
 router.delete('/:id', exigirLogin, excluirProduto);
+router.get('/:id/movimentacoes', listarMovimentacoes);
+router.post('/:id/movimentacoes', exigirLogin, criarMovimentacao);
 
 export default router;

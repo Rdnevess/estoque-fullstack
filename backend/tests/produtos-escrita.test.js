@@ -43,8 +43,11 @@ test('POST cria com dono do token e entrada inicial (ignora usuario_id do body)'
   assert.equal(r.body.usuario_id, 1);
   assert.equal(r.body.dono_nome, 'Ana Souza');
   const historico = await api.get(`/produtos/${r.body.id}/movimentacoes`);
-  // rota de histórico chega na Task 7; aqui conferimos direto no banco via listagem
-  assert.ok([200, 404].includes(historico.status));
+  assert.equal(historico.status, 200);
+  assert.equal(historico.body.length, 1);
+  assert.equal(historico.body[0].tipo, 'entrada');
+  assert.equal(historico.body[0].quantidade, 5);
+  assert.equal(historico.body[0].observacao, 'Estoque inicial');
 });
 
 test('POST com SKU repetido devolve 409', async () => {

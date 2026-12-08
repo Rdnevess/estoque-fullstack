@@ -1,6 +1,9 @@
+import { unlink } from 'node:fs/promises';
+import path from 'node:path';
 import pool from '../db/mysql.js';
 import { lerId, erroInterno } from '../util/http.js';
 import { validarProduto } from '../validacao/produto.js';
+import { UPLOADS_DIR } from '../middlewares/upload.js';
 
 export const SELECT_PRODUTO = `
   SELECT p.*,
@@ -93,8 +96,14 @@ export const obterProduto = async (req, res) => {
   }
 };
 
-// Implementação real (apagar arquivo) chega na Task 8
-export const removerArquivoImagem = async () => {};
+export const removerArquivoImagem = async (nome) => {
+  if (!nome) return;
+  try {
+    await unlink(path.join(UPLOADS_DIR, path.basename(nome)));
+  } catch (erro) {
+    if (erro.code !== 'ENOENT') console.error('Não foi possível remover a imagem:', erro.message);
+  }
+};
 
 const categoriaExiste = async (id) => {
   const [linhas] = await pool.query('SELECT id FROM categorias WHERE id = ?', [id]);
@@ -193,6 +202,25 @@ export const excluirProduto = async (req, res) => {
     await removerArquivoImagem(produto.imagem);
     return res.status(204).end();
   } catch (erro) {
+    return erroInterno(res, erro);
+  }
+};
+
+export const enviarImagem = async (req, res) => {
+  try {
+    const produto = await carregarProdutoDoDono(req, res);
+    if (!produto) {
+      await removerArquivoImagem(req.file?.filename); // descarta upload de quem não pode
+      return undefined;
+    }
+    if (!req.file) {
+      return res.status(400).json({ erro: 'Selecione uma imagem para enviar' });
+    }
+    await pool.query('UPDATE produtos SET imagem = ? WHERE id = ?', [req.file.filename, produto.id]);
+    await removerArquivoImagem(produto.imagem);
+    return res.status(200).json(await buscarProdutoPorId(produto.id));
+  } catch (erro) {
+    await removerArquivoImagem(req.file?.filename);
     return erroInterno(res, erro);
   }
 };

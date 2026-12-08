@@ -1,5 +1,6 @@
 import pool from '../db/mysql.js';
 import { lerId, erroInterno } from '../util/http.js';
+import { validarProduto } from '../validacao/produto.js';
 
 export const SELECT_PRODUTO = `
   SELECT p.*,
@@ -87,6 +88,110 @@ export const obterProduto = async (req, res) => {
     const produto = await buscarProdutoPorId(id);
     if (!produto) return res.status(404).json({ erro: 'Produto não encontrado' });
     return res.status(200).json(produto);
+  } catch (erro) {
+    return erroInterno(res, erro);
+  }
+};
+
+// Implementação real (apagar arquivo) chega na Task 8
+export const removerArquivoImagem = async () => {};
+
+const categoriaExiste = async (id) => {
+  const [linhas] = await pool.query('SELECT id FROM categorias WHERE id = ?', [id]);
+  return linhas.length > 0;
+};
+
+const respostaValidacao = (res, erros) =>
+  res.status(400).json({ erro: 'Verifique os campos destacados', detalhes: erros });
+
+const respostaSkuDuplicado = (res) =>
+  res.status(409).json({ erro: 'Já existe um produto com este código (SKU)' });
+
+export const carregarProdutoDoDono = async (req, res) => {
+  const id = lerId(req.params.id);
+  const produto = id ? await buscarProdutoPorId(id) : null;
+  if (!produto) {
+    res.status(404).json({ erro: 'Produto não encontrado' });
+    return null;
+  }
+  if (produto.usuario_id !== req.usuario.id) {
+    res.status(403).json({ erro: 'Apenas quem cadastrou pode alterar este produto' });
+    return null;
+  }
+  return produto;
+};
+
+export const criarProduto = async (req, res) => {
+  const { dados, erros } = validarProduto(req.body);
+  if (erros.length) return respostaValidacao(res, erros);
+
+  let conexao;
+  try {
+    if (!(await categoriaExiste(dados.categoria_id))) {
+      return respostaValidacao(res, [{ campo: 'categoria_id', mensagem: 'Categoria não encontrada' }]);
+    }
+    conexao = await pool.getConnection();
+    await conexao.beginTransaction();
+    const [resultado] = await conexao.query(
+      `INSERT INTO produtos (sku, nome, descricao, categoria_id, unidade, quantidade, quantidade_minima,
+                             preco, fornecedor, localizacao, validade, usuario_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [dados.sku, dados.nome, dados.descricao, dados.categoria_id, dados.unidade, dados.quantidade,
+        dados.quantidade_minima, dados.preco, dados.fornecedor, dados.localizacao, dados.validade,
+        req.usuario.id], // dono vem do TOKEN
+    );
+    if (dados.quantidade > 0) {
+      await conexao.query(
+        `INSERT INTO movimentacoes (produto_id, usuario_id, tipo, quantidade, observacao)
+         VALUES (?, ?, 'entrada', ?, 'Estoque inicial')`,
+        [resultado.insertId, req.usuario.id, dados.quantidade],
+      );
+    }
+    await conexao.commit();
+    const produto = await buscarProdutoPorId(resultado.insertId);
+    return res.status(201).json(produto);
+  } catch (erro) {
+    if (conexao) await conexao.rollback();
+    if (erro.code === 'ER_DUP_ENTRY') return respostaSkuDuplicado(res);
+    return erroInterno(res, erro);
+  } finally {
+    conexao?.release();
+  }
+};
+
+export const atualizarProduto = async (req, res) => {
+  try {
+    const produto = await carregarProdutoDoDono(req, res);
+    if (!produto) return undefined;
+
+    const { dados, erros } = validarProduto(req.body, { edicao: true });
+    if (erros.length) return respostaValidacao(res, erros);
+    if (!(await categoriaExiste(dados.categoria_id))) {
+      return respostaValidacao(res, [{ campo: 'categoria_id', mensagem: 'Categoria não encontrada' }]);
+    }
+
+    await pool.query(
+      `UPDATE produtos
+          SET sku = ?, nome = ?, descricao = ?, categoria_id = ?, unidade = ?, quantidade_minima = ?,
+              preco = ?, fornecedor = ?, localizacao = ?, validade = ?
+        WHERE id = ?`,
+      [dados.sku, dados.nome, dados.descricao, dados.categoria_id, dados.unidade, dados.quantidade_minima,
+        dados.preco, dados.fornecedor, dados.localizacao, dados.validade, produto.id],
+    );
+    return res.status(200).json(await buscarProdutoPorId(produto.id));
+  } catch (erro) {
+    if (erro.code === 'ER_DUP_ENTRY') return respostaSkuDuplicado(res);
+    return erroInterno(res, erro);
+  }
+};
+
+export const excluirProduto = async (req, res) => {
+  try {
+    const produto = await carregarProdutoDoDono(req, res);
+    if (!produto) return undefined;
+    await pool.query('DELETE FROM produtos WHERE id = ?', [produto.id]);
+    await removerArquivoImagem(produto.imagem);
+    return res.status(204).end();
   } catch (erro) {
     return erroInterno(res, erro);
   }

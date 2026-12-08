@@ -73,3 +73,9 @@ test('GET /produtos/:id devolve 200 ou 404', async () => {
   assert.equal((await api.get('/produtos/9999')).status, 404);
   assert.equal((await api.get('/produtos/abc')).status, 404);
 });
+
+test('chaves herdadas do protótipo em status/ordenar são ignoradas', async () => {
+  const r = await api.get('/produtos').query({ status: 'constructor', ordenar: 'toString' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.length, 12);
+});

@@ -22,12 +22,14 @@ const quantidadeInvalida = (valor, unidade, rotulo, campo) => {
 export const validarProdutoForm = (dados, { edicao = false } = {}) => {
   const sku = String(dados.sku ?? '').trim();
   const nome = String(dados.nome ?? '').trim();
+  const marca = String(dados.marca ?? '').trim();
   const preco = numero(dados.preco);
 
   const erros = [
     (!sku || /\s/.test(sku) || sku.length > 30)
       && { campo: 'sku', mensagem: 'Informe um código de até 30 caracteres, sem espaços' },
     (nome.length < 2 || nome.length > 120) && { campo: 'nome', mensagem: 'Informe um nome entre 2 e 120 caracteres' },
+    (!marca || marca.length > 60) && { campo: 'marca', mensagem: 'Informe a marca (até 60 caracteres)' },
     !dados.categoria_id && { campo: 'categoria_id', mensagem: 'Selecione uma categoria' },
     !edicao && quantidadeInvalida(numero(dados.quantidade), dados.unidade, 'Quantidade', 'quantidade'),
     quantidadeInvalida(numero(dados.quantidade_minima) ?? 0, dados.unidade, 'Estoque mínimo', 'quantidade_minima'),

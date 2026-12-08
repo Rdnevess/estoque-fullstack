@@ -1,7 +1,7 @@
 import { urlImagem } from './api.js';
 import { escapar } from './ui.js';
 
-const CAMPOS = ['sku', 'nome', 'descricao', 'categoria_id', 'unidade', 'quantidade', 'quantidade_minima',
+const CAMPOS = ['sku', 'nome', 'marca', 'descricao', 'categoria_id', 'unidade', 'quantidade', 'quantidade_minima',
   'preco', 'fornecedor', 'localizacao', 'validade'];
 
 export const lerFormularioProduto = (form) =>

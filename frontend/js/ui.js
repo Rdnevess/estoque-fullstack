@@ -92,6 +92,8 @@ const selos = (p) => {
   return lista.join(' ');
 };
 
+export const nomeCompleto = (produto) => `${produto.nome} — ${produto.marca}`;
+
 // Botão só com ícone: aria-label para leitores de tela + tooltip (legenda) ao passar o mouse ou focar
 const botaoAcao = ({ acao, cor, icone, legenda, rotulo }) => `
   <button type="button" class="btn btn-sm btn-outline-${cor}" data-acao="${acao}"
@@ -100,7 +102,7 @@ const botaoAcao = ({ acao, cor, icone, legenda, rotulo }) => `
   </button>`;
 
 const botoesAcao = (p, usuario) => {
-  const nome = escapar(p.nome);
+  const nome = escapar(nomeCompleto(p));
   const botoes = [botaoAcao({ acao: 'historico', cor: 'secondary', icone: 'clock-history',
     legenda: 'Histórico', rotulo: `Histórico de ${nome}` })];
   if (usuario) {
@@ -143,7 +145,7 @@ document.addEventListener('click', (e) => {
 const cardProduto = (p, usuario) => `
   <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
     <article class="card card-produto h-100 ${p.estoque_baixo ? 'alerta-baixo' : ''}" data-id="${p.id}">
-      <img src="${urlImagem(p.imagem)}" class="card-img-top capa" alt="${p.imagem ? `Foto de ${escapar(p.nome)}` : ''}"
+      <img src="${urlImagem(p.imagem)}" class="card-img-top capa" alt="${p.imagem ? `Imagem de ${escapar(nomeCompleto(p))}` : ''}"
            loading="lazy">
       <div class="card-body d-flex flex-column gap-1">
         <div class="d-flex justify-content-between gap-2">
@@ -151,6 +153,7 @@ const cardProduto = (p, usuario) => `
           <span class="badge text-bg-light">${escapar(p.categoria_nome)}</span>
         </div>
         <h3 class="h6 mb-0">${escapar(p.nome)}</h3>
+        <p class="mb-0 small text-body-secondary">${escapar(p.marca)}</p>
         <p class="mb-0"><strong>${formatarQuantidade(p.quantidade, p.unidade)}</strong>
           <span class="text-body-secondary small">(mín. ${formatarQuantidade(p.quantidade_minima, p.unidade)})</span></p>
         <p class="mb-0">${formatarMoeda(p.preco)} <span class="text-body-secondary small">· total ${formatarMoeda(p.valor_total)}</span></p>

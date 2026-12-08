@@ -9,7 +9,10 @@ export class ErroApi extends Error {
   }
 }
 
-export const urlImagem = (nome) => (nome ? `${API_URL}/uploads/${encodeURIComponent(nome)}` : 'img/sem-imagem.svg');
+// Codifica cada parte do caminho (ex.: "exemplos/arroz.svg") sem transformar a "/" em %2F
+export const urlImagem = (nome) => (nome
+  ? `${API_URL}/uploads/${nome.split('/').map(encodeURIComponent).join('/')}`
+  : 'img/sem-imagem.svg');
 
 export const requisicao = async (caminho, { metodo = 'GET', corpo, protegida = false } = {}) => {
   const headers = {};

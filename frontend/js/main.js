@@ -4,7 +4,7 @@ import { lerFormularioProduto, preencherFormularioProduto } from './formulario.j
 import { usuarioAtual, limparSessao, salvarSessao, obterToken } from './sessao.js';
 import {
   el, mostrarToast, renderResumo, renderCarregando, renderLista, renderErroLista, preencherCategorias, atualizarInterfaceSessao,
-  renderHistorico, formatarQuantidade, atualizarLegenda,
+  renderHistorico, formatarQuantidade, atualizarLegenda, nomeCompleto,
 } from './ui.js';
 
 const FILTROS_PADRAO = { busca: '', categoria: '', status: '', ordenar: 'nome', ordem: 'asc' };
@@ -288,7 +288,7 @@ const abrirFormularioProduto = (produto = null) => {
   produtoEmEdicao = produto;
   limparErrosCampos(formProduto);
   preencherFormularioProduto(formProduto, produto, estado.categorias);
-  document.getElementById('titulo-produto').textContent = produto ? `Editar ${produto.nome}` : 'Novo produto';
+  document.getElementById('titulo-produto').textContent = produto ? `Editar ${nomeCompleto(produto)}` : 'Novo produto';
   document.getElementById('btn-salvar-produto').textContent = produto ? 'Salvar alterações' : 'Cadastrar';
   modalProduto.show();
 };
@@ -345,7 +345,7 @@ const salvarProduto = async (e) => {
 
 const confirmarExclusao = (produto) => {
   produtoParaExcluir = produto;
-  document.getElementById('excluir-nome').textContent = produto.nome;
+  document.getElementById('excluir-nome').textContent = nomeCompleto(produto);
   modalExcluir.show();
 };
 
@@ -376,7 +376,7 @@ const mostrarPrevia = () => {
 };
 
 const abrirHistorico = async (produto) => {
-  document.getElementById('titulo-historico').textContent = `Histórico — ${produto.nome}`;
+  document.getElementById('titulo-historico').textContent = `Histórico: ${nomeCompleto(produto)}`;
   document.getElementById('historico-corpo').innerHTML =
     '<div class="text-center py-4"><div class="spinner-border" role="status"><span class="visually-hidden">Carregando…</span></div></div>';
   modalHistorico.show();
@@ -396,7 +396,7 @@ const abrirMovimentacao = (produto) => {
   produtoMovimentando = produto;
   formMovimentar.reset();
   limparErrosCampos(formMovimentar);
-  document.getElementById('titulo-movimentar').textContent = `Movimentar — ${produto.nome}`;
+  document.getElementById('titulo-movimentar').textContent = `Movimentar: ${nomeCompleto(produto)}`;
   mostrarSaldoAtual(produto);
   formMovimentar.elements.quantidade.step = unidadeInteira(produto.unidade) ? '1' : 'any';
   modalMovimentar.show();

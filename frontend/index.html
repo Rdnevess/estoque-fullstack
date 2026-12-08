@@ -83,7 +83,7 @@
           <label for="filtro-busca" class="form-label">Buscar</label>
           <div class="input-group">
             <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-            <input id="filtro-busca" type="search" class="form-control" placeholder="Nome, SKU ou fornecedor">
+            <input id="filtro-busca" type="search" class="form-control" placeholder="Nome, marca, SKU ou fornecedor">
           </div>
         </div>
         <div class="col-6 col-md-2">
@@ -104,6 +104,7 @@
           <label for="filtro-ordenar" class="form-label">Ordenar por</label>
           <select id="filtro-ordenar" class="form-select">
             <option value="nome">Nome</option>
+            <option value="marca">Marca</option>
             <option value="quantidade">Quantidade</option>
             <option value="preco">Preço</option>
             <option value="validade">Validade</option>
@@ -209,14 +210,19 @@
         </div>
         <div class="modal-body">
           <div class="row g-3">
-            <div class="col-md-4 mb-3">
+            <div class="col-md-3 mb-3">
               <label for="produto-sku" class="form-label">Código (SKU) *</label>
               <input id="produto-sku" name="sku" class="form-control text-uppercase" maxlength="30" required>
               <div class="invalid-feedback"></div>
             </div>
-            <div class="col-md-8 mb-3">
+            <div class="col-md-5 mb-3">
               <label for="produto-nome" class="form-label">Nome *</label>
               <input id="produto-nome" name="nome" class="form-control" maxlength="120" required>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="produto-marca" class="form-label">Marca *</label>
+              <input id="produto-marca" name="marca" class="form-control" maxlength="60" required>
               <div class="invalid-feedback"></div>
             </div>
             <div class="col-md-6 mb-3">

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { validarProdutoForm } from '../js/validacao.js';
 
 const base = {
-  sku: 'TST-1', nome: 'Teste', categoria_id: '1', unidade: 'un',
+  sku: 'TST-1', nome: 'Teste', marca: 'Marca X', categoria_id: '1', unidade: 'un',
   quantidade: '3', quantidade_minima: '1', preco: '2.50', validade: '',
 };
 
@@ -12,8 +12,14 @@ test('formulário válido não tem erros', () => {
 });
 
 test('campos obrigatórios vazios', () => {
-  const erros = validarProdutoForm({ ...base, sku: '', nome: '', categoria_id: '', preco: '' });
-  assert.deepEqual(erros.map((e) => e.campo).sort(), ['categoria_id', 'nome', 'preco', 'sku']);
+  const erros = validarProdutoForm({ ...base, sku: '', nome: '', marca: '', categoria_id: '', preco: '' });
+  assert.deepEqual(erros.map((e) => e.campo).sort(), ['categoria_id', 'marca', 'nome', 'preco', 'sku']);
+});
+
+test('marca obrigatória com até 60 caracteres', () => {
+  assert.equal(validarProdutoForm({ ...base, marca: '  ' })[0].campo, 'marca');
+  assert.equal(validarProdutoForm({ ...base, marca: 'x'.repeat(61) })[0].campo, 'marca');
+  assert.deepEqual(validarProdutoForm({ ...base, marca: 'Camil' }), []);
 });
 
 test('quantidade inteira para un e fracionada para kg', () => {

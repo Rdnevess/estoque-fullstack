@@ -33,7 +33,7 @@ Pré-requisitos: Node.js 20+, MySQL 8 em execução e uma forma de servir arquiv
 
 1. **Clonar**
    ```bash
-   git clone <url-deste-repositorio>
+   git clone https://github.com/Rdnevess/estoque-fullstack.git
    cd estoque-fullstack
    ```
 2. **Criar o banco** (cria o banco `estoque` com tabelas e dados de exemplo)

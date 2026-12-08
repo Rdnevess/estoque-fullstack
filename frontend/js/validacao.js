@@ -1,4 +1,8 @@
 const INTEIRAS = ['un', 'cx', 'pct'];
+const QUANTIDADE_MAXIMA = 9_999_999.999; // DECIMAL(10,3) no banco
+const PRECO_MAXIMO = 99_999_999.99; // DECIMAL(10,2) no banco
+
+export const unidadeInteira = (unidade) => INTEIRAS.includes(unidade);
 
 const numero = (valor) => (String(valor ?? '').trim() === '' ? null : Number(valor));
 
@@ -6,7 +10,10 @@ const quantidadeInvalida = (valor, unidade, rotulo, campo) => {
   if (valor === null || Number.isNaN(valor) || valor < 0) {
     return { campo, mensagem: `${rotulo} deve ser um número maior ou igual a zero` };
   }
-  if (INTEIRAS.includes(unidade) && !Number.isInteger(valor)) {
+  if (valor > QUANTIDADE_MAXIMA) {
+    return { campo, mensagem: `${rotulo} deve ser no máximo 9.999.999,999` };
+  }
+  if (unidadeInteira(unidade) && !Number.isInteger(valor)) {
     return { campo, mensagem: `${rotulo} deve ser inteiro para a unidade "${unidade}"` };
   }
   return null;
@@ -26,6 +33,7 @@ export const validarProdutoForm = (dados, { edicao = false } = {}) => {
     quantidadeInvalida(numero(dados.quantidade_minima) ?? 0, dados.unidade, 'Estoque mínimo', 'quantidade_minima'),
     (preco === null || Number.isNaN(preco) || preco < 0)
       && { campo: 'preco', mensagem: 'Preço deve ser um número maior ou igual a zero' },
+    preco > PRECO_MAXIMO && { campo: 'preco', mensagem: 'Preço deve ser no máximo 99.999.999,99' },
   ];
   return erros.filter(Boolean);
 };

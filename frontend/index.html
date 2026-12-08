@@ -65,7 +65,7 @@
           </button>
         </div>
         <div class="col-6 col-lg-3">
-          <button type="button" class="card card-resumo card-alerta h-100 w-100 text-start" data-status="vencendo"
+          <button type="button" class="card card-resumo card-alerta h-100 w-100 text-start" data-status="validade"
                   aria-pressed="false">
             <span class="card-body d-block">
               <span class="rotulo d-block"><i class="bi bi-calendar-x" aria-hidden="true"></i> Vencendo / vencidos</span>
@@ -97,6 +97,7 @@
             <option value="baixo">Estoque baixo</option>
             <option value="vencendo">Vencendo (30 dias)</option>
             <option value="vencido">Vencidos</option>
+            <option value="validade">Vencendo ou vencidos</option>
           </select>
         </div>
         <div class="col-8 col-md-2">
@@ -236,19 +237,19 @@
             </div>
             <div class="col-md-4 mb-3">
               <label for="produto-quantidade" class="form-label">Quantidade inicial *</label>
-              <input id="produto-quantidade" name="quantidade" type="number" min="0" step="any" class="form-control"
+              <input id="produto-quantidade" name="quantidade" type="number" min="0" max="9999999.999" step="any" class="form-control"
                      aria-describedby="dica-quantidade">
               <div class="invalid-feedback"></div>
               <div id="dica-quantidade" class="form-text d-none">Para alterar o saldo, use Entrada/Saída.</div>
             </div>
             <div class="col-md-4 mb-3">
               <label for="produto-minima" class="form-label">Estoque mínimo</label>
-              <input id="produto-minima" name="quantidade_minima" type="number" min="0" step="any" class="form-control">
+              <input id="produto-minima" name="quantidade_minima" type="number" min="0" max="9999999.999" step="any" class="form-control">
               <div class="invalid-feedback"></div>
             </div>
             <div class="col-md-4 mb-3">
               <label for="produto-preco" class="form-label">Preço unitário (R$) *</label>
-              <input id="produto-preco" name="preco" type="number" min="0" step="0.01" class="form-control" required>
+              <input id="produto-preco" name="preco" type="number" min="0" max="99999999.99" step="0.01" class="form-control" required>
               <div class="invalid-feedback"></div>
             </div>
             <div class="col-md-6 mb-3">
@@ -328,7 +329,7 @@
           </fieldset>
           <div class="mb-3">
             <label for="movimentar-quantidade" class="form-label">Quantidade *</label>
-            <input id="movimentar-quantidade" name="quantidade" type="number" min="0" step="any" class="form-control" required>
+            <input id="movimentar-quantidade" name="quantidade" type="number" min="0" max="9999999.999" step="any" class="form-control" required>
             <div class="invalid-feedback"></div>
           </div>
           <div class="mb-3">

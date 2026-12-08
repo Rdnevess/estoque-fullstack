@@ -1,5 +1,5 @@
 import { requisicao } from './api.js';
-import { validarProdutoForm } from './validacao.js';
+import { validarProdutoForm, unidadeInteira } from './validacao.js';
 import { lerFormularioProduto, preencherFormularioProduto } from './formulario.js';
 import { usuarioAtual, limparSessao, salvarSessao, obterToken } from './sessao.js';
 import {
@@ -7,8 +7,10 @@ import {
   renderHistorico, formatarQuantidade,
 } from './ui.js';
 
-export const estado = {
-  filtros: { busca: '', categoria: '', status: '', ordenar: 'nome', ordem: 'asc' },
+const FILTROS_PADRAO = { busca: '', categoria: '', status: '', ordenar: 'nome', ordem: 'asc' };
+
+const estado = {
+  filtros: { ...FILTROS_PADRAO },
   produtos: [],
   categorias: [],
 };
@@ -27,11 +29,11 @@ let produtoMovimentando = null;
 let produtoEmEdicao = null;
 let produtoParaExcluir = null;
 
-export const limparErrosCampos = (form) => {
+const limparErrosCampos = (form) => {
   form.querySelectorAll('.is-invalid').forEach((campo) => campo.classList.remove('is-invalid'));
 };
 
-export const marcarErrosCampos = (form, detalhes) => {
+const marcarErrosCampos = (form, detalhes) => {
   limparErrosCampos(form);
   detalhes.forEach(({ campo, mensagem }) => {
     const entrada = form.elements[campo];
@@ -43,7 +45,7 @@ export const marcarErrosCampos = (form, detalhes) => {
   form.querySelector('.is-invalid')?.focus();
 };
 
-export const abrirLogin = (aviso = '') => {
+const abrirLogin = (aviso = '') => {
   avisoLogin.textContent = aviso;
   avisoLogin.classList.toggle('d-none', !aviso);
   limparErrosCampos(formLogin);
@@ -58,7 +60,7 @@ const montarQuery = () => {
   return parametros.toString() ? `?${parametros}` : '';
 };
 
-export const tratarErro = (erro, formulario) => {
+const tratarErro = (erro, formulario) => {
   if (erro.status === 400 && formulario && erro.detalhes.length) {
     marcarErrosCampos(formulario, erro.detalhes);
     mostrarToast(erro.message, 'warning');
@@ -78,7 +80,7 @@ export const tratarErro = (erro, formulario) => {
 
 let ultimaRequisicaoLista = 0;
 
-export const carregarLista = async () => {
+const carregarLista = async () => {
   const numero = ++ultimaRequisicaoLista;
   renderCarregando();
   try {
@@ -94,7 +96,7 @@ export const carregarLista = async () => {
   }
 };
 
-export const carregarResumo = async () => {
+const carregarResumo = async () => {
   try {
     renderResumo(await requisicao('/produtos/resumo'));
   } catch (erro) {
@@ -102,7 +104,7 @@ export const carregarResumo = async () => {
   }
 };
 
-export const recarregar = () => Promise.all([carregarLista(), carregarResumo()]);
+const recarregar = () => Promise.all([carregarLista(), carregarResumo()]);
 
 const debounce = (funcao, espera = 300) => {
   let temporizador;
@@ -131,7 +133,7 @@ const sincronizarCardsAlerta = () => {
 };
 
 const limparFiltros = () => {
-  estado.filtros = { busca: '', categoria: '', status: '', ordenar: 'nome', ordem: 'asc' };
+  estado.filtros = { ...FILTROS_PADRAO };
   el.filtroBusca.value = '';
   el.filtroCategoria.value = '';
   el.filtroStatus.value = '';
@@ -263,9 +265,12 @@ const validarSessaoSalva = async () => {
     salvarSessao({ token: obterToken(), usuario });
     atualizarInterfaceSessao(usuario);
   } catch (erro) {
-    limparSessao();
-    atualizarInterfaceSessao(null);
-    if (erro.status !== 401) tratarErro(erro);
+    if (erro.status === 401) {
+      limparSessao();
+      atualizarInterfaceSessao(null);
+    } else {
+      tratarErro(erro); // falha de rede ou 5xx: mantém a sessão salva
+    }
   }
 };
 
@@ -278,7 +283,7 @@ const ligarSessao = () => {
 
 const buscarNoEstado = (id) => estado.produtos.find((p) => p.id === id);
 
-export const abrirFormularioProduto = (produto = null) => {
+const abrirFormularioProduto = (produto = null) => {
   produtoEmEdicao = produto;
   limparErrosCampos(formProduto);
   preencherFormularioProduto(formProduto, produto, estado.categorias);
@@ -337,7 +342,7 @@ const salvarProduto = async (e) => {
   }
 };
 
-export const confirmarExclusao = (produto) => {
+const confirmarExclusao = (produto) => {
   produtoParaExcluir = produto;
   document.getElementById('excluir-nome').textContent = produto.nome;
   modalExcluir.show();
@@ -353,6 +358,7 @@ const excluirConfirmado = async () => {
     await recarregar();
   } catch (erro) {
     modalExcluir.hide();
+    if (erro.status === 404) await recarregar(); // já foi excluído: tira o card antigo da tela
     tratarErro(erro);
   } finally {
     botao.disabled = false;
@@ -368,7 +374,7 @@ const mostrarPrevia = () => {
   }
 };
 
-export const abrirHistorico = async (produto) => {
+const abrirHistorico = async (produto) => {
   document.getElementById('titulo-historico').textContent = `Histórico — ${produto.nome}`;
   document.getElementById('historico-corpo').innerHTML =
     '<div class="text-center py-4"><div class="spinner-border" role="status"><span class="visually-hidden">Carregando…</span></div></div>';
@@ -381,13 +387,17 @@ export const abrirHistorico = async (produto) => {
   }
 };
 
-export const abrirMovimentacao = (produto) => {
+const mostrarSaldoAtual = (produto) => {
+  document.getElementById('movimentar-saldo').textContent = formatarQuantidade(produto.quantidade, produto.unidade);
+};
+
+const abrirMovimentacao = (produto) => {
   produtoMovimentando = produto;
   formMovimentar.reset();
   limparErrosCampos(formMovimentar);
   document.getElementById('titulo-movimentar').textContent = `Movimentar — ${produto.nome}`;
-  document.getElementById('movimentar-saldo').textContent = formatarQuantidade(produto.quantidade, produto.unidade);
-  formMovimentar.elements.quantidade.step = ['un', 'cx', 'pct'].includes(produto.unidade) ? '1' : 'any';
+  mostrarSaldoAtual(produto);
+  formMovimentar.elements.quantidade.step = unidadeInteira(produto.unidade) ? '1' : 'any';
   modalMovimentar.show();
 };
 
@@ -400,7 +410,7 @@ const registrarMovimentacao = async (e) => {
 
   let mensagem = '';
   if (!quantidade || quantidade <= 0) mensagem = 'Informe uma quantidade maior que zero';
-  else if (['un', 'cx', 'pct'].includes(unidade) && !Number.isInteger(quantidade)) mensagem = 'Use um número inteiro';
+  else if (unidadeInteira(unidade) && !Number.isInteger(quantidade)) mensagem = 'Use um número inteiro';
   else if (tipo === 'saida' && quantidade > saldo) mensagem = `Saída maior que o saldo (${formatarQuantidade(saldo, unidade)})`;
   if (mensagem) {
     marcarErrosCampos(formMovimentar, [{ campo: 'quantidade', mensagem }]);
@@ -420,8 +430,7 @@ const registrarMovimentacao = async (e) => {
     if (erro.status === 409) {
       await recarregar();
       produtoMovimentando = buscarNoEstado(produtoMovimentando.id) ?? produtoMovimentando;
-      document.getElementById('movimentar-saldo').textContent =
-        formatarQuantidade(produtoMovimentando.quantidade, produtoMovimentando.unidade);
+      mostrarSaldoAtual(produtoMovimentando);
       marcarErrosCampos(formMovimentar, [{ campo: 'quantidade', mensagem: erro.message }]);
     } else {
       tratarErro(erro, formMovimentar);

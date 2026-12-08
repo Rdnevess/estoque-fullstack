@@ -29,3 +29,8 @@ test('sku com espaço e preço negativo', () => {
   const erros = validarProdutoForm({ ...base, sku: 'A B', preco: '-1' });
   assert.deepEqual(erros.map((e) => e.campo).sort(), ['preco', 'sku']);
 });
+
+test('preço e quantidades acima do limite do banco', () => {
+  assert.equal(validarProdutoForm({ ...base, preco: '1000000000' })[0].campo, 'preco');
+  assert.equal(validarProdutoForm({ ...base, unidade: 'kg', quantidade: '100000000' })[0].campo, 'quantidade');
+});

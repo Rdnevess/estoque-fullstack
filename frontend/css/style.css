@@ -1,0 +1,46 @@
+:root {
+  --cor-primaria: #0f5c6e;
+  --cor-primaria-escura: #0a4250;
+  --cor-alerta: #f2b134;
+  --cor-fundo: #f4f7f8;
+  --bs-primary: #0f5c6e;
+  --bs-primary-rgb: 15, 92, 110;
+}
+
+body { background: var(--cor-fundo); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+
+.btn-primary { --bs-btn-bg: var(--cor-primaria); --bs-btn-border-color: var(--cor-primaria);
+  --bs-btn-hover-bg: var(--cor-primaria-escura); --bs-btn-hover-border-color: var(--cor-primaria-escura);
+  --bs-btn-active-bg: var(--cor-primaria-escura); }
+
+.barra-topo { background: var(--cor-primaria); }
+.texto-claro { color: #d6e6ea; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--cor-alerta); color: #1d1d1d;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+
+.pular { position: absolute; top: .5rem; left: .5rem; z-index: 2000; background: #fff; padding: .5rem 1rem; }
+
+/* Foco sempre visível (acessibilidade) */
+:focus-visible { outline: 3px solid var(--cor-alerta) !important; outline-offset: 2px; box-shadow: none !important; }
+
+.card-resumo { border: 0; border-left: 5px solid var(--cor-primaria); }
+.card-resumo .rotulo { margin: 0; color: #4a5a5e; font-size: .9rem; }
+.card-resumo .valor { margin: 0; font-size: 1.6rem; font-weight: 700; color: #16262a; }
+.card-alerta { border-left-color: var(--cor-alerta); cursor: pointer; }
+.card-alerta:hover { background: #fff8e6; }
+.card-alerta[aria-pressed="true"] { background: #fff1c9; }
+
+.card-produto { border: 0; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.card-produto .capa { aspect-ratio: 400 / 260; object-fit: cover; background: #e7eef0; }
+.card-produto.alerta-baixo { box-shadow: 0 0 0 2px var(--cor-alerta); }
+.card-produto .sku { font-family: ui-monospace, monospace; font-size: .8rem; color: #4a5a5e; }
+
+/* Selos com contraste AA */
+.selo-baixo { background: #fbe3a6; color: #5c3d00; }
+.selo-vencendo { background: #ffd9b3; color: #6b2e00; }
+.selo-vencido { background: #b42318; color: #fff; }
+
+.rodape { background: #e1e9eb; color: #33454a; }
+
+@media (min-width: 768px) { .w-md-auto { width: auto !important; } }

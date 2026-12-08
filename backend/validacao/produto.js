@@ -1,5 +1,7 @@
-export const UNIDADES = ['un', 'kg', 'L', 'cx', 'pct'];
+const UNIDADES = ['un', 'kg', 'L', 'cx', 'pct'];
 const UNIDADES_INTEIRAS = ['un', 'cx', 'pct'];
+export const QUANTIDADE_MAXIMA = 9_999_999.999; // DECIMAL(10,3)
+export const PRECO_MAXIMO = 99_999_999.99; // DECIMAL(10,2)
 
 const texto = (valor) => String(valor ?? '').trim();
 const textoOpcional = (valor) => texto(valor) || null;
@@ -24,6 +26,8 @@ export const quantidadeCompativel = (valor, unidade) => {
 const validarQuantidade = (valor, unidade, campo, rotulo, erros) => {
   if (valor === null || Number.isNaN(valor) || valor < 0) {
     erros.push({ campo, mensagem: `${rotulo} deve ser um número maior ou igual a zero` });
+  } else if (valor > QUANTIDADE_MAXIMA) {
+    erros.push({ campo, mensagem: `${rotulo} deve ser no máximo 9.999.999,999` });
   } else if (UNIDADES.includes(unidade) && !quantidadeCompativel(valor, unidade)) {
     const mensagem = UNIDADES_INTEIRAS.includes(unidade)
       ? `${rotulo} deve ser um número inteiro para a unidade "${unidade}"`
@@ -71,6 +75,8 @@ export const validarProduto = (corpo = {}, { edicao = false } = {}) => {
   validarQuantidade(dados.quantidade_minima, unidade, 'quantidade_minima', 'Estoque mínimo', erros);
   if (dados.preco === null || Number.isNaN(dados.preco) || dados.preco < 0) {
     erros.push({ campo: 'preco', mensagem: 'Preço deve ser um número maior ou igual a zero' });
+  } else if (dados.preco > PRECO_MAXIMO) {
+    erros.push({ campo: 'preco', mensagem: 'Preço deve ser no máximo 99.999.999,99' });
   }
   if (dados.fornecedor && dados.fornecedor.length > 120) {
     erros.push({ campo: 'fornecedor', mensagem: 'Fornecedor deve ter no máximo 120 caracteres' });

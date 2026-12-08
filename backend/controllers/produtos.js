@@ -2,10 +2,10 @@ import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import pool from '../db/mysql.js';
 import { lerId, erroInterno } from '../util/http.js';
-import { validarProduto } from '../validacao/produto.js';
+import { validarProduto, quantidadeCompativel } from '../validacao/produto.js';
 import { UPLOADS_DIR } from '../middlewares/upload.js';
 
-export const SELECT_PRODUTO = `
+const SELECT_PRODUTO = `
   SELECT p.*,
          c.nome AS categoria_nome,
          u.nome AS dono_nome,
@@ -34,6 +34,7 @@ const FILTROS_STATUS = {
   baixo: 'p.quantidade <= p.quantidade_minima',
   vencendo: 'p.validade BETWEEN CURDATE() AND CURDATE() + INTERVAL 30 DAY',
   vencido: 'p.validade < CURDATE()',
+  validade: 'p.validade IS NOT NULL AND p.validade <= CURDATE() + INTERVAL 30 DAY',
 };
 
 export const buscarProdutoPorId = async (id, executor = pool) => {
@@ -96,7 +97,7 @@ export const obterProduto = async (req, res) => {
   }
 };
 
-export const removerArquivoImagem = async (nome) => {
+const removerArquivoImagem = async (nome) => {
   if (!nome) return;
   try {
     await unlink(path.join(UPLOADS_DIR, path.basename(nome)));
@@ -116,7 +117,7 @@ const respostaValidacao = (res, erros) =>
 const respostaSkuDuplicado = (res) =>
   res.status(409).json({ erro: 'Já existe um produto com este código (SKU)' });
 
-export const carregarProdutoDoDono = async (req, res) => {
+const carregarProdutoDoDono = async (req, res) => {
   const id = lerId(req.params.id);
   const produto = id ? await buscarProdutoPorId(id) : null;
   if (!produto) {
@@ -160,7 +161,7 @@ export const criarProduto = async (req, res) => {
     const produto = await buscarProdutoPorId(resultado.insertId);
     return res.status(201).json(produto);
   } catch (erro) {
-    if (conexao) await conexao.rollback();
+    if (conexao) await conexao.rollback().catch(() => {});
     if (erro.code === 'ER_DUP_ENTRY') return respostaSkuDuplicado(res);
     return erroInterno(res, erro);
   } finally {
@@ -177,6 +178,13 @@ export const atualizarProduto = async (req, res) => {
     if (erros.length) return respostaValidacao(res, erros);
     if (!(await categoriaExiste(dados.categoria_id))) {
       return respostaValidacao(res, [{ campo: 'categoria_id', mensagem: 'Categoria não encontrada' }]);
+    }
+
+    if (!quantidadeCompativel(produto.quantidade, dados.unidade)) {
+      return respostaValidacao(res, [{
+        campo: 'unidade',
+        mensagem: `O saldo atual (${produto.quantidade}) não é compatível com a unidade "${dados.unidade}"`,
+      }]);
     }
 
     await pool.query(

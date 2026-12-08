@@ -89,3 +89,10 @@ test('DELETE: 401 sem token, 403 não dono, 204 dono, depois 404', async () => {
   assert.equal((await api.get('/produtos/6')).status, 404);
   assert.equal((await api.delete('/produtos/6').set('Authorization', `Bearer ${tokenAna}`)).status, 404);
 });
+
+test('PUT com unidade incompatível com o saldo devolve 400 no campo unidade', async () => {
+  const r = await api.put('/produtos/12').set('Authorization', `Bearer ${tokenBruno}`)
+    .send({ sku: 'FER-001', nome: 'Parafuso 6mm', categoria_id: 6, unidade: 'un', quantidade_minima: 1, preco: 32 });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.detalhes[0].campo, 'unidade');
+});

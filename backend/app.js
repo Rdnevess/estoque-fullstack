@@ -15,7 +15,9 @@ const app = express();
 
 app.use(cors({ origin: origens }));
 app.use(express.json({ limit: '100kb' }));
-app.use('/uploads', express.static(UPLOADS_DIR));
+app.use('/uploads', express.static(UPLOADS_DIR, {
+  setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
+}));
 
 app.use('/auth', rotasAuth);
 app.use('/categorias', rotasCategorias);

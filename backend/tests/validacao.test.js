@@ -58,3 +58,9 @@ test('quantidadeCompativel', () => {
   assert.equal(quantidadeCompativel(1.001, 'kg'), true);
   assert.equal(quantidadeCompativel(1.0001, 'kg'), false);
 });
+
+test('rejeita preço e quantidades acima do limite das colunas', () => {
+  assert.equal(validarProduto({ ...valido, preco: 1e9 }).erros[0].campo, 'preco');
+  assert.equal(validarProduto({ ...valido, quantidade: 1e8 }).erros[0].campo, 'quantidade');
+  assert.equal(validarProduto({ ...valido, quantidade_minima: 1e8 }).erros[0].campo, 'quantidade_minima');
+});

@@ -1,7 +1,7 @@
 import pool from '../db/mysql.js';
 import { lerId, erroInterno } from '../util/http.js';
 import { buscarProdutoPorId } from './produtos.js';
-import { quantidadeCompativel } from '../validacao/produto.js';
+import { quantidadeCompativel, QUANTIDADE_MAXIMA } from '../validacao/produto.js';
 
 const TIPOS = ['entrada', 'saida'];
 
@@ -32,6 +32,9 @@ const validarMovimentacao = ({ tipo, quantidade, observacao }) => {
   }
   if (!Number.isFinite(quantidade) || quantidade <= 0) {
     detalhes.push({ campo: 'quantidade', mensagem: 'Quantidade deve ser maior que zero' });
+  }
+  if (quantidade > QUANTIDADE_MAXIMA) {
+    detalhes.push({ campo: 'quantidade', mensagem: 'Quantidade deve ser no máximo 9.999.999,999' });
   }
   if (observacao && observacao.length > 200) {
     detalhes.push({ campo: 'observacao', mensagem: 'Observação deve ter no máximo 200 caracteres' });
@@ -77,6 +80,11 @@ export const criarMovimentacao = async (req, res) => {
       return res.status(409).json({ erro: `Saldo insuficiente (disponível: ${produto.quantidade})` });
     }
 
+    if (tipo === 'entrada' && produto.quantidade + quantidade > QUANTIDADE_MAXIMA) {
+      await conexao.rollback();
+      return res.status(409).json({ erro: 'A entrada ultrapassa o limite de estoque do produto' });
+    }
+
     const delta = tipo === 'entrada' ? quantidade : -quantidade;
     await conexao.query(
       'INSERT INTO movimentacoes (produto_id, usuario_id, tipo, quantidade, observacao) VALUES (?, ?, ?, ?, ?)',
@@ -87,7 +95,7 @@ export const criarMovimentacao = async (req, res) => {
 
     return res.status(201).json(await buscarProdutoPorId(id));
   } catch (erro) {
-    if (conexao) await conexao.rollback();
+    if (conexao) await conexao.rollback().catch(() => {});
     return erroInterno(res, erro);
   } finally {
     conexao?.release();

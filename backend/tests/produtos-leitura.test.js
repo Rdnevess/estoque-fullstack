@@ -36,6 +36,8 @@ test('filtra por categoria e por status', async () => {
   assert.deepEqual(vencendo.body.map((p) => p.sku).sort(), ['ALI-002', 'BEB-002']);
   const vencido = await api.get('/produtos').query({ status: 'vencido' });
   assert.deepEqual(vencido.body.map((p) => p.sku), ['ALI-003']);
+  const validade = await api.get('/produtos').query({ status: 'validade' });
+  assert.deepEqual(validade.body.map((p) => p.sku).sort(), ['ALI-002', 'ALI-003', 'BEB-002']);
 });
 
 test('ordena por preço asc e desc', async () => {

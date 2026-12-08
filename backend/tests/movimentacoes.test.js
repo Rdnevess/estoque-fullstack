@@ -62,3 +62,13 @@ test('dados inválidos devolvem 400', async () => {
 test('produto inexistente devolve 404', async () => {
   assert.equal((await movimentar(9999, { tipo: 'entrada', quantidade: 1 })).status, 404);
 });
+
+test('entrada acima do limite de estoque devolve 409 e não altera o saldo', async () => {
+  const antes = (await api.get('/produtos/1')).body.quantidade;
+  const r = await movimentar(1, { tipo: 'entrada', quantidade: 9999999 });
+  assert.equal(r.status, 409);
+  assert.equal((await api.get('/produtos/1')).body.quantidade, antes);
+  const grande = await movimentar(1, { tipo: 'entrada', quantidade: 1e8 });
+  assert.equal(grande.status, 400);
+  assert.equal(grande.body.detalhes[0].campo, 'quantidade');
+});

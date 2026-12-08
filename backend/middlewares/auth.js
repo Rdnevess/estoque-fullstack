@@ -6,7 +6,7 @@ export const exigirLogin = (req, res, next) => {
     return res.status(401).json({ erro: 'Token não informado' });
   }
   try {
-    const { id, nome, email } = jwt.verify(token, process.env.JWT_SECRET);
+    const { id, nome, email } = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
     req.usuario = { id, nome, email };
     return next();
   } catch {

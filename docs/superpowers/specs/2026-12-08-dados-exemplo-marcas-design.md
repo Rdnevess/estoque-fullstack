@@ -26,7 +26,7 @@ Alimentos, Bebidas, Laticínios e Frios, Hortifrúti, Higiene Pessoal, Limpeza, 
 - Cada item no catálogo (`backend/ferramentas/catalogo.mjs`) define: `slug` (para a imagem), `nome` (ex.: "Arroz branco 5kg"), `categoria`, `unidade` (`un|kg|L|cx|pct`), `preco` base (R$), `perecivel` + `validadeDias` típica (só perecíveis), `emoji` **ou** `embalagem` (desenho de reserva: `frasco|caixa|pacote|rolo|lata|garrafa|saco|pote`), e `marcas`: lista de **3 ou 4** marcas reais do mercado brasileiro, cada uma com `nivel` (`premium|padrao|popular`).
 - Usuários: Ana Souza (`ana@estoque.com`, id 1), Bruno Lima (`bruno@estoque.com`, id 2), **Carla Mendes** (`carla@estoque.com`, id 3), **Diego Rocha** (`diego@estoque.com`, id 4) — todos com senha `senha123` (mesmo hash bcrypt já usado).
 
-### Produtos (item × marca) — ~350–400
+### Produtos (item × marca) — ~367
 - **SKU:** `<PREFIXO_CATEGORIA>-<NNN>-<MARCA3>` (ex.: `ALI-001-CAM`), único, ≤ 30 caracteres, sem espaços, maiúsculo. Prefixos: ALI, BEB, LAT, HOR, HIG, LIM, ESC, ELE, FER, DES. `NNN` = número do item dentro da categoria; `MARCA3` = 3 primeiras letras da marca sem acento/espaço (desempate com dígito se colidir no mesmo item).
 - **nome** = nome do item; **marca** = nome da marca.
 - **preço** = base × fator do nível (premium 1,15 · padrão 1,00 · popular 0,90) × variação aleatória ±5%, arredondado a centavos.

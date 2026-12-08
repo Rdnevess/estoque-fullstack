@@ -172,3 +172,35 @@ export const atualizarInterfaceSessao = (usuario) => {
   el.usuarioEmail.textContent = usuario?.email ?? '';
   el.usuarioAvatar.textContent = usuario ? iniciais(usuario.nome) : '';
 };
+
+const formatarDataHora = (texto) => {
+  const [data, hora = ''] = texto.split(' ');
+  return `${formatarData(data)} ${hora.slice(0, 5)}`;
+};
+
+export const renderHistorico = (movimentacoes, unidade) => {
+  const corpo = document.getElementById('historico-corpo');
+  if (!movimentacoes.length) {
+    corpo.innerHTML = '<p class="mb-0">Nenhuma movimentação registrada.</p>';
+    return;
+  }
+  const linhas = movimentacoes.map((m) => `
+    <tr>
+      <td>${formatarDataHora(m.criado_em)}</td>
+      <td>${m.tipo === 'entrada'
+        ? '<span class="badge text-bg-success">Entrada</span>'
+        : '<span class="badge text-bg-danger">Saída</span>'}</td>
+      <td class="text-end">${m.tipo === 'entrada' ? '+' : '−'}${formatarQuantidade(m.quantidade, unidade)}</td>
+      <td>${escapar(m.usuario_nome)}</td>
+      <td>${escapar(m.observacao ?? '—')}</td>
+    </tr>`).join('');
+  corpo.innerHTML = `
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <caption class="visually-hidden">Movimentações do produto, mais recentes primeiro</caption>
+        <thead><tr><th scope="col">Data</th><th scope="col">Tipo</th><th scope="col" class="text-end">Quantidade</th>
+          <th scope="col">Usuário</th><th scope="col">Observação</th></tr></thead>
+        <tbody>${linhas}</tbody>
+      </table>
+    </div>`;
+};

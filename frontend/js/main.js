@@ -4,6 +4,7 @@ import { lerFormularioProduto, preencherFormularioProduto } from './formulario.j
 import { usuarioAtual, limparSessao, salvarSessao, obterToken } from './sessao.js';
 import {
   el, mostrarToast, renderResumo, renderCarregando, renderLista, preencherCategorias, atualizarInterfaceSessao,
+  renderHistorico, formatarQuantidade,
 } from './ui.js';
 
 export const estado = {
@@ -19,6 +20,10 @@ const avisoLogin = document.getElementById('login-aviso');
 const modalProduto = new bootstrap.Modal(document.getElementById('modal-produto'));
 const formProduto = document.getElementById('form-produto');
 const modalExcluir = new bootstrap.Modal(document.getElementById('modal-excluir'));
+const modalMovimentar = new bootstrap.Modal(document.getElementById('modal-movimentar'));
+const formMovimentar = document.getElementById('form-movimentar');
+const modalHistorico = new bootstrap.Modal(document.getElementById('modal-historico'));
+let produtoMovimentando = null;
 let produtoEmEdicao = null;
 let produtoParaExcluir = null;
 
@@ -346,14 +351,74 @@ const mostrarPrevia = () => {
   }
 };
 
+export const abrirHistorico = async (produto) => {
+  document.getElementById('titulo-historico').textContent = `Histórico — ${produto.nome}`;
+  document.getElementById('historico-corpo').innerHTML =
+    '<div class="text-center py-4"><div class="spinner-border" role="status"><span class="visually-hidden">Carregando…</span></div></div>';
+  modalHistorico.show();
+  try {
+    renderHistorico(await requisicao(`/produtos/${produto.id}/movimentacoes`), produto.unidade);
+  } catch (erro) {
+    modalHistorico.hide();
+    tratarErro(erro);
+  }
+};
+
+export const abrirMovimentacao = (produto) => {
+  produtoMovimentando = produto;
+  formMovimentar.reset();
+  limparErrosCampos(formMovimentar);
+  document.getElementById('titulo-movimentar').textContent = `Movimentar — ${produto.nome}`;
+  document.getElementById('movimentar-saldo').textContent = formatarQuantidade(produto.quantidade, produto.unidade);
+  formMovimentar.elements.quantidade.step = ['un', 'cx', 'pct'].includes(produto.unidade) ? '1' : 'any';
+  modalMovimentar.show();
+};
+
+const registrarMovimentacao = async (e) => {
+  e.preventDefault();
+  const tipo = formMovimentar.elements.tipo.value;
+  const quantidade = Number(formMovimentar.elements.quantidade.value);
+  const observacao = formMovimentar.elements.observacao.value.trim();
+  const { unidade, quantidade: saldo } = produtoMovimentando;
+
+  let mensagem = '';
+  if (!quantidade || quantidade <= 0) mensagem = 'Informe uma quantidade maior que zero';
+  else if (['un', 'cx', 'pct'].includes(unidade) && !Number.isInteger(quantidade)) mensagem = 'Use um número inteiro';
+  else if (tipo === 'saida' && quantidade > saldo) mensagem = `Saída maior que o saldo (${formatarQuantidade(saldo, unidade)})`;
+  if (mensagem) {
+    marcarErrosCampos(formMovimentar, [{ campo: 'quantidade', mensagem }]);
+    return;
+  }
+
+  try {
+    await requisicao(`/produtos/${produtoMovimentando.id}/movimentacoes`, {
+      metodo: 'POST',
+      corpo: { tipo, quantidade, observacao },
+      protegida: true,
+    });
+    modalMovimentar.hide();
+    mostrarToast(`${tipo === 'entrada' ? 'Entrada' : 'Saída'} registrada.`);
+    await recarregar();
+  } catch (erro) {
+    if (erro.status === 409) {
+      marcarErrosCampos(formMovimentar, [{ campo: 'quantidade', mensagem: erro.message }]);
+    } else {
+      tratarErro(erro, formMovimentar);
+    }
+  }
+};
+
 const acoesCard = {
   editar: (produto) => abrirFormularioProduto(produto),
   excluir: (produto) => confirmarExclusao(produto),
+  historico: (produto) => abrirHistorico(produto),
+  movimentar: (produto) => abrirMovimentacao(produto),
 };
 
 const ligarProdutos = () => {
   el.btnNovo.addEventListener('click', () => abrirFormularioProduto());
   formProduto.addEventListener('submit', salvarProduto);
+  formMovimentar.addEventListener('submit', registrarMovimentacao);
   formProduto.elements.imagem.addEventListener('change', mostrarPrevia);
   document.getElementById('btn-confirmar-exclusao').addEventListener('click', excluirConfirmado);
   el.lista.addEventListener('click', (e) => {

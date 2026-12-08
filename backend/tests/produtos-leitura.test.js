@@ -81,3 +81,13 @@ test('chaves herdadas do protótipo em status/ordenar são ignoradas', async () 
   assert.equal(r.status, 200);
   assert.equal(r.body.length, 12);
 });
+
+test('busca encontra pela marca e ordena por marca', async () => {
+  const porMarca = await api.get('/produtos').query({ busca: 'logitech' });
+  assert.deepEqual(porMarca.body.map((p) => p.sku), ['ELE-001']);
+  assert.equal(porMarca.body[0].marca, 'Logitech');
+  const asc = await api.get('/produtos').query({ ordenar: 'marca', ordem: 'asc' });
+  assert.equal(asc.body[0].marca, 'BIC');
+  const desc = await api.get('/produtos').query({ ordenar: 'marca', ordem: 'desc' });
+  assert.equal(desc.body[0].marca, 'Ypê');
+});

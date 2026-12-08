@@ -24,6 +24,7 @@ const SELECT_PRODUTO = `
 // Lista fechada: o texto do usuário nunca entra no SQL
 const COLUNAS_ORDENACAO = {
   nome: 'p.nome',
+  marca: 'p.marca',
   quantidade: 'p.quantidade',
   preco: 'p.preco',
   validade: 'p.validade',
@@ -45,8 +46,8 @@ export const buscarProdutoPorId = async (id, executor = pool) => {
 export const listarProdutos = async (req, res) => {
   try {
     const termo = `%${String(req.query.busca ?? '').trim()}%`;
-    const condicoes = ['(p.nome LIKE ? OR p.sku LIKE ? OR p.fornecedor LIKE ?)'];
-    const valores = [termo, termo, termo];
+    const condicoes = ['(p.nome LIKE ? OR p.sku LIKE ? OR p.fornecedor LIKE ? OR p.marca LIKE ?)'];
+    const valores = [termo, termo, termo, termo];
 
     const categoria = lerId(req.query.categoria);
     if (categoria) {
@@ -143,10 +144,10 @@ export const criarProduto = async (req, res) => {
     conexao = await pool.getConnection();
     await conexao.beginTransaction();
     const [resultado] = await conexao.query(
-      `INSERT INTO produtos (sku, nome, descricao, categoria_id, unidade, quantidade, quantidade_minima,
+      `INSERT INTO produtos (sku, nome, marca, descricao, categoria_id, unidade, quantidade, quantidade_minima,
                              preco, fornecedor, localizacao, validade, usuario_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [dados.sku, dados.nome, dados.descricao, dados.categoria_id, dados.unidade, dados.quantidade,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [dados.sku, dados.nome, dados.marca, dados.descricao, dados.categoria_id, dados.unidade, dados.quantidade,
         dados.quantidade_minima, dados.preco, dados.fornecedor, dados.localizacao, dados.validade,
         req.usuario.id], // dono vem do TOKEN
     );
@@ -189,10 +190,10 @@ export const atualizarProduto = async (req, res) => {
 
     await pool.query(
       `UPDATE produtos
-          SET sku = ?, nome = ?, descricao = ?, categoria_id = ?, unidade = ?, quantidade_minima = ?,
+          SET sku = ?, nome = ?, marca = ?, descricao = ?, categoria_id = ?, unidade = ?, quantidade_minima = ?,
               preco = ?, fornecedor = ?, localizacao = ?, validade = ?
         WHERE id = ?`,
-      [dados.sku, dados.nome, dados.descricao, dados.categoria_id, dados.unidade, dados.quantidade_minima,
+      [dados.sku, dados.nome, dados.marca, dados.descricao, dados.categoria_id, dados.unidade, dados.quantidade_minima,
         dados.preco, dados.fornecedor, dados.localizacao, dados.validade, produto.id],
     );
     return res.status(200).json(await buscarProdutoPorId(produto.id));

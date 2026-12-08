@@ -22,7 +22,10 @@ export const prepararBanco = async () => {
     multipleStatements: true,
     allowPublicKeyRetrieval: true, // MySQL 8+ (caching_sha2_password) sem SSL
   });
-  await conexao.query(ajustado);
+  await conexao.query(ajustado); // prova que o banco.sql completo roda
+  // Troca o seed de demonstração pelo conjunto pequeno e fixo que os testes esperam
+  const dadosTeste = await readFile(new URL('./dados-teste.sql', import.meta.url), 'utf8');
+  await conexao.query(dadosTeste);
   await conexao.end();
 };
 

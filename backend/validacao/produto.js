@@ -43,6 +43,7 @@ export const validarProduto = (corpo = {}, { edicao = false } = {}) => {
   const dados = {
     sku: texto(corpo.sku).toUpperCase(),
     nome: texto(corpo.nome),
+    marca: texto(corpo.marca),
     descricao: textoOpcional(corpo.descricao),
     categoria_id: numero(corpo.categoria_id),
     unidade,
@@ -58,6 +59,9 @@ export const validarProduto = (corpo = {}, { edicao = false } = {}) => {
   }
   if (dados.nome.length < 2 || dados.nome.length > 120) {
     erros.push({ campo: 'nome', mensagem: 'Informe um nome entre 2 e 120 caracteres' });
+  }
+  if (!dados.marca || dados.marca.length > 60) {
+    erros.push({ campo: 'marca', mensagem: 'Informe a marca (até 60 caracteres)' });
   }
   if (dados.descricao && dados.descricao.length > 2000) {
     erros.push({ campo: 'descricao', mensagem: 'A descrição deve ter no máximo 2000 caracteres' });

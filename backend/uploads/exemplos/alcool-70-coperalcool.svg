@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Álcool 70% — Coperalcool</title>
+  <rect width="400" height="260" fill="#fbf1e4"/>
+  <rect y="18" width="400" height="28" fill="#e08a1e" opacity=".22"/>
+  <rect y="52" width="400" height="8" fill="#e08a1e" opacity=".22"/>
+  <rect y="168" width="400" height="14" fill="#f1ca9a"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <rect x="188" y="52" width="24" height="18" rx="4" fill="#9d6115"/>
+  <path d="M172 76 q28 -11 56 0 l6 17 v64 a9 9 0 0 1 -9 9 h-50 a9 9 0 0 1 -9 -9 v-64z" fill="#e08a1e"/>
+  <rect x="176" y="104" width="48" height="36" rx="5" fill="#fff" opacity=".9"/>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="#e08a1e" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="#865312" text-anchor="middle">Coperalcool</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="15" fill="#444" text-anchor="middle">Álcool 70%</text>
+</svg>

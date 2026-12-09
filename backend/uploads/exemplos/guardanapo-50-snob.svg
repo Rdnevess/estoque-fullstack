@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Guardanapo (pct 50) — Snob</title>
+  <rect width="400" height="260" fill="#e6eef9"/>
+  
+  <rect y="168" width="400" height="14" fill="#a1beea"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <path d="M150 66 h100 l8 14 v77 a9 9 0 0 1 -9 9 h-98 a9 9 0 0 1 -9 -9 v-77z" fill="#2f6fd1"/>
+  <path d="M150 66 h100 l-6 -10 h-88z" fill="#214e92"/>
+  <rect x="158" y="98" width="84" height="44" rx="6" fill="#fff" opacity=".9"/>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="#2f6fd1" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="#1c437d" text-anchor="middle">Snob</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="15" fill="#444" text-anchor="middle">Guardanapo (pct 50)</text>
+</svg>

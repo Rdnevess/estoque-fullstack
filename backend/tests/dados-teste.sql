@@ -46,4 +46,4 @@ INSERT INTO movimentacoes (produto_id, usuario_id, tipo, quantidade, observacao)
 (12, 2, 'entrada', 5, 'Estoque inicial'),
 (12, 1, 'saida', 1.75, 'Manutenção do galpão');
 
-UPDATE produtos SET imagem = 'exemplos/caneta-azul.svg' WHERE sku = 'ESC-002';
+UPDATE produtos SET imagem = 'exemplos/caneta-azul-bic.svg' WHERE sku = 'ESC-002';

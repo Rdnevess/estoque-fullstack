@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Amaciante 2L — Ypê</title>
+  <rect width="400" height="260" fill="#f8e8f0"/>
+  <defs><pattern id="p" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="3.5" fill="#c2407e" opacity=".22"/></pattern></defs>
+  <rect width="400" height="168" fill="url(#p)"/>
+  <rect y="168" width="400" height="14" fill="#e4a9c5"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <rect x="190" y="40" width="20" height="12" rx="3" fill="#882d58"/>
+  <path d="M192 52 h16 v18 q22 10 22 34 v53 a9 9 0 0 1 -9 9 h-42 a9 9 0 0 1 -9 -9 v-53 q0 -24 22 -34z" fill="#c2407e"/>
+  <rect x="174" y="110" width="52" height="30" rx="4" fill="#fff" opacity=".9"/>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="#c2407e" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="#74264c" text-anchor="middle">Ypê</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="15" fill="#444" text-anchor="middle">Amaciante 2L</text>
+</svg>

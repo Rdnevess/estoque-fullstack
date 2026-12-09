@@ -1,14 +1,37 @@
-// Imagem de referência 400×260: emoji grande sobre uma "prateleira" + etiqueta com o nome do item.
-// Itens sem emoji usam um desenho simples de embalagem.
+// Imagem de referência 400×260 de um produto (item + marca): desenho sobre uma "prateleira" e etiqueta
+// com a marca e o nome do item. Cada marca do item tem cor e padrão de fundo próprios.
+// Itens sem emoji usam um desenho simples de embalagem, pintado na cor da marca.
 import { EMBALAGENS } from './catalogo.mjs';
 
 const escaparXml = (texto) => String(texto)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const escurecer = (hex, fator = 0.7) => {
+const ajustarCor = (hex, transformar) => {
   const n = parseInt(hex.slice(1), 16);
-  const canal = (deslocamento) => Math.round(((n >> deslocamento) & 255) * fator);
+  const canal = (deslocamento) => Math.round(transformar((n >> deslocamento) & 255));
   return `#${[16, 8, 0].map((d) => canal(d).toString(16).padStart(2, '0')).join('')}`;
+};
+const escurecer = (hex, fator = 0.7) => ajustarCor(hex, (c) => c * fator);
+const clarear = (hex, fator) => ajustarCor(hex, (c) => c + (255 - c) * fator); // mistura com branco
+
+// Paleta das marcas e padrões de fundo. Marcas do mesmo item usam posições consecutivas,
+// então nunca repetem cor nem padrão (cada item tem no máximo 4 marcas).
+const PALETA = ['#d64545', '#2f6fd1', '#2e9e5b', '#e08a1e', '#8a4fc7', '#14a3a3', '#c2407e', '#6b7a1f'];
+const PADROES = ['liso', 'listras', 'faixa', 'bolinhas'];
+
+export const estiloMarca = (indiceItem, indiceMarca) => ({
+  cor: PALETA[(indiceItem * 3 + indiceMarca) % PALETA.length],
+  padrao: PADROES[indiceMarca % PADROES.length],
+});
+
+const FUNDOS = {
+  liso: () => '',
+  listras: (cor) => `<defs><pattern id="p" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="18" fill="${cor}" opacity=".16"/></pattern></defs>
+  <rect width="400" height="168" fill="url(#p)"/>`,
+  faixa: (cor) => `<rect y="18" width="400" height="28" fill="${cor}" opacity=".22"/>
+  <rect y="52" width="400" height="8" fill="${cor}" opacity=".22"/>`,
+  bolinhas: (cor) => `<defs><pattern id="p" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="3.5" fill="${cor}" opacity=".22"/></pattern></defs>
+  <rect width="400" height="168" fill="url(#p)"/>`,
 };
 
 // Todos os desenhos apoiam a base em y = 166 (topo da prateleira)
@@ -42,22 +65,27 @@ const DESENHOS = {
   <rect x="168" y="108" width="64" height="30" rx="5" fill="#fff" opacity=".9"/>`,
 };
 
-// Largura estimada ~0,58 em por caractere (negrito); a etiqueta tem 260 de largura útil ~236
-const tamanhoFonte = (nome) => Math.max(12, Math.min(20, Math.floor(236 / (nome.length * 0.58))));
+// Largura estimada ~0,58 em por caractere (negrito); a etiqueta tem ~256 de largura útil
+const tamanhoFonte = (texto, maximo, minimo) => Math.max(minimo, Math.min(maximo, Math.floor(256 / (texto.length * 0.58))));
 
-export const svgItem = (item, categoria) => {
+export const svgItem = (item, marca, { cor, padrao }) => {
+  const escuro = escurecer(cor);
   const desenho = EMBALAGENS.includes(item.visual)
-    ? DESENHOS[item.visual](categoria.cor, escurecer(categoria.cor))
-    : `<text x="200" y="150" font-size="112" text-anchor="middle" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">${item.visual}</text>`;
+    ? DESENHOS[item.visual](cor, escuro)
+    : `<circle cx="200" cy="108" r="60" fill="${cor}" opacity=".85"/>
+  <text x="200" y="150" font-size="112" text-anchor="middle" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">${item.visual}</text>`;
   const nome = escaparXml(item.nome);
+  const nomeMarca = escaparXml(marca);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
-  <title id="t">${nome}</title>
-  <rect width="400" height="260" fill="${categoria.fundo}"/>
-  <rect y="168" width="400" height="14" fill="${categoria.prateleira}"/>
+  <title id="t">${nome} — ${nomeMarca}</title>
+  <rect width="400" height="260" fill="${clarear(cor, 0.88)}"/>
+  ${FUNDOS[padrao](cor)}
+  <rect y="168" width="400" height="14" fill="${clarear(cor, 0.55)}"/>
   <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
   ${desenho}
-  <rect x="70" y="196" width="260" height="44" rx="10" fill="#fff" stroke="${categoria.cor}" stroke-width="3"/>
-  <text x="200" y="225" font-family="'Segoe UI',Arial,sans-serif" font-size="${tamanhoFonte(item.nome)}" font-weight="700" fill="#2b2b2b" text-anchor="middle">${nome}</text>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="${cor}" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="${tamanhoFonte(marca, 22, 14)}" font-weight="700" fill="${escurecer(cor, 0.6)}" text-anchor="middle">${nomeMarca}</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="${tamanhoFonte(item.nome, 15, 11)}" fill="#444" text-anchor="middle">${nome}</text>
 </svg>
 `;
 };

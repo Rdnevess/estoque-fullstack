@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Desodorante aerosol 150ml — Rexona</title>
+  <rect width="400" height="260" fill="#e6f3eb"/>
+  
+  <rect y="168" width="400" height="14" fill="#a1d3b5"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <rect x="160" y="80" width="80" height="80" fill="#2e9e5b"/>
+  <ellipse cx="200" cy="160" rx="40" ry="6" fill="#206f40"/>
+  <ellipse cx="200" cy="80" rx="40" ry="6" fill="#d9dde2"/>
+  <rect x="160" y="100" width="80" height="34" fill="#fff" opacity=".9"/>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="#2e9e5b" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="#1c5f37" text-anchor="middle">Rexona</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="15" fill="#444" text-anchor="middle">Desodorante aerosol 150ml</text>
+</svg>

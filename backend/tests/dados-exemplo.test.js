@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
+import { readFile, access, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { ITENS } from '../ferramentas/catalogo.mjs';
 import { gerarDados, validarDados, gerarSqlDados, extrairBloco } from '../ferramentas/gerar-dados-exemplo.mjs';
+import { estiloMarca } from '../ferramentas/svg-item.mjs';
 import { UPLOADS_DIR } from '../middlewares/upload.js';
 
 const dados = gerarDados();
@@ -59,6 +60,10 @@ test('validarDados detecta cada classe de problema em dados corrompidos', () => 
   dup.produtos[1].sku = dup.produtos[0].sku;
   assert.ok(validarDados(dup).some((p) => p.includes('SKU repetido')));
 
+  const imagem = copia();
+  imagem.produtos[1].imagem = imagem.produtos[0].imagem;
+  assert.ok(validarDados(imagem).some((p) => p.includes('imagem repetida')));
+
   const saldo = copia();
   saldo.produtos[0].quantidadeMilli += 1000;
   assert.ok(validarDados(saldo).some((p) => p.includes('saldo')));
@@ -85,11 +90,40 @@ test('banco.sql versionado está igual ao que o gerador produz (rode npm run ger
   assert.equal(extrairBloco(banco), gerarSqlDados(dados));
 });
 
-test('SVG de exemplo tem o nome do item e é um SVG válido', async () => {
-  const svg = await readFile(path.join(UPLOADS_DIR, 'exemplos', 'arroz-branco-5kg.svg'), 'utf8');
-  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.match(svg, /<title id="t">Arroz branco 5kg<\/title>/);
-  assert.match(svg, /🍚/);
-  const embalagem = await readFile(path.join(UPLOADS_DIR, 'exemplos', 'detergente-500ml.svg'), 'utf8');
+test('cada produto tem uma imagem própria, nomeada pelo item e pela marca', () => {
+  const imagens = dados.produtos.map((p) => p.imagem);
+  assert.equal(new Set(imagens).size, dados.produtos.length, 'imagens repetidas entre produtos');
+  const arroz = dados.produtos.find((p) => p.slug === 'arroz-branco-5kg' && p.marca === 'Tio João');
+  assert.equal(arroz.imagem, 'exemplos/arroz-branco-5kg-tio-joao.svg');
+});
+
+test('a pasta exemplos só tem as imagens referenciadas pelos produtos', async () => {
+  const esperadas = new Set(dados.produtos.map((p) => p.imagem.replace('exemplos/', '')));
+  const arquivos = (await readdir(path.join(UPLOADS_DIR, 'exemplos'))).filter((a) => a.endsWith('.svg'));
+  assert.deepEqual(arquivos.sort(), [...esperadas].sort());
+});
+
+test('marcas do mesmo item têm cor e padrão diferentes', () => {
+  ITENS.forEach((item, indiceItem) => {
+    const estilos = item.marcas.map((_, indiceMarca) => estiloMarca(indiceItem, indiceMarca));
+    assert.equal(new Set(estilos.map((e) => e.cor)).size, item.marcas.length, `${item.slug}: cores repetidas`);
+    assert.equal(new Set(estilos.map((e) => e.padrao)).size, item.marcas.length, `${item.slug}: padrões repetidos`);
+  });
+});
+
+test('SVG de exemplo traz a marca e o item na etiqueta e usa a cor da marca', async () => {
+  const lerSvg = (nome) => readFile(path.join(UPLOADS_DIR, 'exemplos', nome), 'utf8');
+  const camil = await lerSvg('arroz-branco-5kg-camil.svg');
+  assert.match(camil, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(camil, /<title id="t">Arroz branco 5kg — Camil<\/title>/);
+  assert.match(camil, />Camil<\/text>/);
+  assert.match(camil, />Arroz branco 5kg<\/text>/);
+  assert.match(camil, /🍚/);
+  const indiceArroz = ITENS.findIndex((i) => i.slug === 'arroz-branco-5kg');
+  assert.ok(camil.includes(estiloMarca(indiceArroz, 0).cor), 'cor da marca ausente');
+  const tioJoao = await lerSvg('arroz-branco-5kg-tio-joao.svg');
+  assert.notEqual(tioJoao, camil);
+  assert.match(tioJoao, />Tio João<\/text>/);
+  const embalagem = await lerSvg('detergente-500ml-ype.svg');
   assert.doesNotMatch(embalagem, /font-size="112"/); // sem emoji: usa desenho de embalagem
 });

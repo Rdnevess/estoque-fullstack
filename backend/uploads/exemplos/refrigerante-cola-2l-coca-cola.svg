@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Refrigerante cola 2L — Coca-Cola</title>
+  <rect width="400" height="260" fill="#f1eaf8"/>
+  
+  <rect y="168" width="400" height="14" fill="#cab0e6"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <circle cx="200" cy="108" r="60" fill="#8a4fc7" opacity=".85"/>
+  <text x="200" y="150" font-size="112" text-anchor="middle" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">🥤</text>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="#8a4fc7" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="#532f77" text-anchor="middle">Coca-Cola</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="15" fill="#444" text-anchor="middle">Refrigerante cola 2L</text>
+</svg>

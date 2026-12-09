@@ -3,7 +3,7 @@ import { CATEGORIAS, ITENS, EMBALAGENS } from './catalogo.mjs';
 import { readFile, writeFile, mkdir, readdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { svgItem } from './svg-item.mjs';
+import { svgItem, estiloMarca } from './svg-item.mjs';
 
 export const MARCADOR_INICIO = '-- INÍCIO DADOS GERADOS';
 export const MARCADOR_FIM = '-- FIM DADOS GERADOS';
@@ -40,6 +40,9 @@ const lerMarca = (texto) => ({
 });
 
 const semAcento = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+export const arquivoImagem = (slugItem, nomeMarca) =>
+  `${slugItem}-${semAcento(nomeMarca).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.svg`;
 
 const codigoMarca = (nome, usados) => {
   const base = semAcento(nome).toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -137,7 +140,7 @@ export const gerarDados = () => {
         fornecedor: escolher(sorteio, categoria.fornecedores),
         localizacao: escolher(sorteio, categoria.locais),
         validadeDias: sortearValidade(sorteio, item.validadeDias),
-        imagem: `exemplos/${item.slug}.svg`,
+        imagem: `exemplos/${arquivoImagem(item.slug, marca.nome)}`,
         slug: item.slug,
         usuario_id: inteiroEntre(sorteio, 1, USUARIOS.length),
       };
@@ -158,9 +161,12 @@ export const validarDados = (dados) => {
     if (!i.visual || (/^[a-z]+$/.test(i.visual) && !EMBALAGENS.includes(i.visual))) problemas.push(`${i.slug}: visual inválido`);
   });
   const skus = new Set();
+  const imagens = new Set();
   for (const p of dados.produtos) {
     if (skus.has(p.sku)) problemas.push(`SKU repetido: ${p.sku}`);
     skus.add(p.sku);
+    if (imagens.has(p.imagem)) problemas.push(`imagem repetida: ${p.imagem}`);
+    imagens.add(p.imagem);
     if (p.sku.length > 30 || /\s/.test(p.sku)) problemas.push(`SKU inválido: ${p.sku}`);
     if (!(p.preco > 0)) problemas.push(`${p.sku}: preço inválido`);
     const inteira = UNIDADES_INTEIRAS.includes(p.unidade);
@@ -258,11 +264,13 @@ const gravarArquivos = async () => {
 
   await mkdir(PASTA_EXEMPLOS, { recursive: true });
   const esperados = new Set();
-  for (const item of ITENS) {
-    const categoria = CATEGORIAS.find((c) => c.prefixo === item.categoria);
-    const arquivo = `${item.slug}.svg`;
-    esperados.add(arquivo);
-    await writeFile(path.join(PASTA_EXEMPLOS, arquivo), svgItem(item, categoria));
+  for (const [indiceItem, item] of ITENS.entries()) {
+    for (const [indiceMarca, textoMarca] of item.marcas.entries()) {
+      const marca = lerMarca(textoMarca).nome;
+      const arquivo = arquivoImagem(item.slug, marca);
+      esperados.add(arquivo);
+      await writeFile(path.join(PASTA_EXEMPLOS, arquivo), svgItem(item, marca, estiloMarca(indiceItem, indiceMarca)));
+    }
   }
   for (const arquivo of await readdir(PASTA_EXEMPLOS)) {
     if (arquivo.endsWith('.svg') && !esperados.has(arquivo)) await unlink(path.join(PASTA_EXEMPLOS, arquivo));

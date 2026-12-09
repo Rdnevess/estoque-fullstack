@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Presunto cozido (kg) — Aurora</title>
+  <rect width="400" height="260" fill="#fae9e9"/>
+  <defs><pattern id="p" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="3.5" fill="#d64545" opacity=".22"/></pattern></defs>
+  <rect width="400" height="168" fill="url(#p)"/>
+  <rect y="168" width="400" height="14" fill="#edabab"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <circle cx="200" cy="108" r="60" fill="#d64545" opacity=".85"/>
+  <text x="200" y="150" font-size="112" text-anchor="middle" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">🍖</text>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="#d64545" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="#802929" text-anchor="middle">Aurora</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="15" fill="#444" text-anchor="middle">Presunto cozido (kg)</text>
+</svg>

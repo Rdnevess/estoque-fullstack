@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Canudo de papel (pct 100) — Prafesta</title>
+  <rect width="400" height="260" fill="#edefe4"/>
+  <defs><pattern id="p" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="18" fill="#6b7a1f" opacity=".16"/></pattern></defs>
+  <rect width="400" height="168" fill="url(#p)"/>
+  <rect y="168" width="400" height="14" fill="#bcc39a"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <path d="M150 66 h100 l8 14 v77 a9 9 0 0 1 -9 9 h-98 a9 9 0 0 1 -9 -9 v-77z" fill="#6b7a1f"/>
+  <path d="M150 66 h100 l-6 -10 h-88z" fill="#4b5516"/>
+  <rect x="158" y="98" width="84" height="44" rx="6" fill="#fff" opacity=".9"/>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="#6b7a1f" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="#404913" text-anchor="middle">Prafesta</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="15" fill="#444" text-anchor="middle">Canudo de papel (pct 100)</text>
+</svg>

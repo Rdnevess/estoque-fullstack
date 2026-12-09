@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Condicionador 350ml — Seda</title>
+  <rect width="400" height="260" fill="#e6eef9"/>
+  <rect y="18" width="400" height="28" fill="#2f6fd1" opacity=".22"/>
+  <rect y="52" width="400" height="8" fill="#2f6fd1" opacity=".22"/>
+  <rect y="168" width="400" height="14" fill="#a1beea"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <rect x="188" y="52" width="24" height="18" rx="4" fill="#214e92"/>
+  <path d="M172 76 q28 -11 56 0 l6 17 v64 a9 9 0 0 1 -9 9 h-50 a9 9 0 0 1 -9 -9 v-64z" fill="#2f6fd1"/>
+  <rect x="176" y="104" width="48" height="36" rx="5" fill="#fff" opacity=".9"/>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="#2f6fd1" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="#1c437d" text-anchor="middle">Seda</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="15" fill="#444" text-anchor="middle">Condicionador 350ml</text>
+</svg>

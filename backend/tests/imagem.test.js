@@ -76,15 +76,15 @@ test('excluir produto apaga a imagem', async () => {
 });
 
 test('imagens de exemplo são servidas como SVG', async () => {
-  const r = await api.get('/uploads/exemplos/caneta-azul.svg');
+  const r = await api.get('/uploads/exemplos/caneta-azul-bic.svg');
   assert.equal(r.status, 200);
   assert.match(r.headers['content-type'], /image\/svg\+xml/);
 });
 
-test('trocar a foto ou excluir produto com imagem de exemplo não apaga a SVG compartilhada', async () => {
-  const arquivo = path.join(UPLOADS_DIR, 'exemplos', 'caneta-azul.svg');
+test('trocar a foto ou excluir produto com imagem de exemplo não apaga a SVG de exemplo', async () => {
+  const arquivo = path.join(UPLOADS_DIR, 'exemplos', 'caneta-azul-bic.svg');
   // isca: se o guarda de exemplos/ falhasse, o basename apontaria para este arquivo
-  const isca = path.join(UPLOADS_DIR, 'caneta-azul.svg');
+  const isca = path.join(UPLOADS_DIR, 'caneta-azul-bic.svg');
   await writeFile(isca, '<svg xmlns="http://www.w3.org/2000/svg"/>');
   try {
     const troca = await api.post('/produtos/9/imagem').set('Authorization', `Bearer ${tokenAna}`)

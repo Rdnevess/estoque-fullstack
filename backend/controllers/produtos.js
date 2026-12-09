@@ -115,7 +115,7 @@ export const obterProduto = async (req, res) => {
 };
 
 const removerArquivoImagem = async (nome) => {
-  if (!nome || nome.startsWith('exemplos/')) return; // imagens de exemplo são compartilhadas entre marcas
+  if (!nome || nome.startsWith('exemplos/')) return; // imagens de exemplo são geradas (npm run gerar-dados) e versionadas: nunca apagar
   try {
     await unlink(path.join(UPLOADS_DIR, path.basename(nome)));
   } catch (erro) {

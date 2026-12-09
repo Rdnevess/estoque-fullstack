@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260" role="img" aria-labelledby="t">
+  <title id="t">Iogurte natural 170g — Nestlé</title>
+  <rect width="400" height="260" fill="#fbf1e4"/>
+  
+  <rect y="168" width="400" height="14" fill="#f1ca9a"/>
+  <ellipse cx="200" cy="166" rx="66" ry="8" fill="#000" opacity=".12"/>
+  <path d="M150 92 h100 l-10 66 a9 9 0 0 1 -9 8 h-62 a9 9 0 0 1 -9 -8z" fill="#e08a1e"/>
+  <rect x="144" y="80" width="112" height="14" rx="5" fill="#9d6115"/>
+  <rect x="168" y="108" width="64" height="30" rx="5" fill="#fff" opacity=".9"/>
+  <rect x="60" y="188" width="280" height="64" rx="10" fill="#fff" stroke="#e08a1e" stroke-width="3"/>
+  <text x="200" y="215" font-family="'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="#865312" text-anchor="middle">Nestlé</text>
+  <text x="200" y="240" font-family="'Segoe UI',Arial,sans-serif" font-size="15" fill="#444" text-anchor="middle">Iogurte natural 170g</text>
+</svg>

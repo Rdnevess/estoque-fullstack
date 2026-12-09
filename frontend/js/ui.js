@@ -206,7 +206,7 @@ export const renderErroLista = () => {
 
 const itemPagina = ({ rotulo, pagina, ativo = false, desabilitado = false, legenda }) => {
   if (desabilitado) {
-    return `<li class="page-item disabled"><span class="page-link" ${legenda ? `aria-label="${legenda}"` : ''}>${rotulo}</span></li>`;
+    return `<li class="page-item disabled"><span class="page-link"><span aria-hidden="true">${rotulo}</span>${legenda ? `<span class="visually-hidden">${legenda}</span>` : ''}</span></li>`;
   }
   return `<li class="page-item${ativo ? ' active' : ''}">
       <button type="button" class="page-link" data-pagina="${pagina}" ${ativo ? 'aria-current="page"' : ''}

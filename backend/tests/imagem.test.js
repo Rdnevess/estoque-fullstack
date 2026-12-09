@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { access } from 'node:fs/promises';
+import { access, writeFile, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { api, prepararBanco, fecharBanco, entrar } from './helpers.js';
 import { UPLOADS_DIR } from '../middlewares/upload.js';
@@ -83,11 +83,19 @@ test('imagens de exemplo são servidas como SVG', async () => {
 
 test('trocar a foto ou excluir produto com imagem de exemplo não apaga a SVG compartilhada', async () => {
   const arquivo = path.join(UPLOADS_DIR, 'exemplos', 'caneta-azul.svg');
-  const troca = await api.post('/produtos/9/imagem').set('Authorization', `Bearer ${tokenAna}`)
-    .attach('imagem', PNG, { filename: 'caneta.png', contentType: 'image/png' });
-  assert.equal(troca.status, 200);
-  await access(arquivo);
-  const exclusao = await api.delete('/produtos/9').set('Authorization', `Bearer ${tokenAna}`);
-  assert.equal(exclusao.status, 204);
-  await access(arquivo); // ainda existe
+  // isca: se o guarda de exemplos/ falhasse, o basename apontaria para este arquivo
+  const isca = path.join(UPLOADS_DIR, 'caneta-azul.svg');
+  await writeFile(isca, '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  try {
+    const troca = await api.post('/produtos/9/imagem').set('Authorization', `Bearer ${tokenAna}`)
+      .attach('imagem', PNG, { filename: 'caneta.png', contentType: 'image/png' });
+    assert.equal(troca.status, 200);
+    await access(arquivo);
+    const exclusao = await api.delete('/produtos/9').set('Authorization', `Bearer ${tokenAna}`);
+    assert.equal(exclusao.status, 204);
+    await access(arquivo); // ainda existe
+    await access(isca); // a isca também: o guarda de exemplos/ protegeu, não o ENOENT
+  } finally {
+    await unlink(isca).catch(() => {});
+  }
 });

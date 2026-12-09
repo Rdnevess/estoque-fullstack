@@ -99,7 +99,8 @@ test('PUT com unidade incompatível com o saldo devolve 400 no campo unidade', a
 });
 
 test('POST sem marca devolve 400 no campo marca', async () => {
-  const { marca, ...semMarca } = novo;
+  const semMarca = { ...novo };
+  delete semMarca.marca;
   const r = await api.post('/produtos').set('Authorization', `Bearer ${tokenAna}`)
     .send({ ...semMarca, sku: 'TST-200' });
   assert.equal(r.status, 400);

@@ -20,7 +20,7 @@ Sistema de **controle de estoque compartilhado** para um pequeno almoxarifado.
 ## Tecnologias
 
 - **Frontend:** HTML5 semântico, CSS3, Bootstrap 5.3, Bootstrap Icons, JavaScript (ES Modules, `fetch` + `async/await`).
-- **Backend:** Node.js 20+ (testado no 24), Express 5, mysql2/promise (pool), jsonwebtoken, bcryptjs, multer, cors, dotenv, nodemon.
+- **Backend:** Node.js 22+ (LTS) (testado no 24), Express 5, mysql2/promise (pool), jsonwebtoken, bcryptjs, multer, cors, dotenv, nodemon.
 - **Banco:** MySQL 8.
 - **Testes:** `node:test` + supertest.
 
@@ -30,7 +30,7 @@ Sistema de **controle de estoque compartilhado** para um pequeno almoxarifado.
 
 ## Como executar
 
-Pré-requisitos: Node.js 20+, MySQL 8 em execução e uma forma de servir arquivos estáticos (extensão **Live Server** do VS Code ou `npx serve`).
+Pré-requisitos: Node.js 22+ (LTS), MySQL 8 em execução e uma forma de servir arquivos estáticos (extensão **Live Server** do VS Code ou `npx serve`).
 
 1. **Clonar**
    ```bash
@@ -39,12 +39,10 @@ Pré-requisitos: Node.js 20+, MySQL 8 em execução e uma forma de servir arquiv
    ```
 2. **Criar o banco** (cria o banco `estoque` com tabelas e dados de exemplo)
    ```bash
-   mysql -u root -p < backend/banco.sql
+   mysql -u root -p --default-character-set=utf8mb4 -e "source backend/banco.sql"
    ```
-   No Windows, o `<` não funciona no PowerShell. Use uma destas alternativas:
-   - PowerShell: `Get-Content backend/banco.sql | mysql -u root -p`
-   - cmd: `mysql -u root -p < backend\banco.sql`
-   - MySQL Workbench: File → Open SQL Script → escolha `backend/banco.sql` → Execute
+   Rode a partir da raiz do projeto. O comando funciona igual no PowerShell, no cmd e no bash e preserva os acentos.
+   Alternativa: MySQL Workbench: File → Open SQL Script → escolha `backend/banco.sql` → Execute
 
    Se o comando `mysql` não for reconhecido, use o caminho completo, por exemplo `"C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe"`.
 
